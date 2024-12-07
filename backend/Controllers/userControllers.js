@@ -11,7 +11,7 @@ const getUsers = async (request, response) => {
     }
   } catch (error) {
     console.error(error);
-    response.status(500).json({ msg: "Error on getting users" });
+    response.status(500).json({ message: "Error on getting users" });
   }
 };
 const getUserById = async (req, res) => {
@@ -19,13 +19,13 @@ const getUserById = async (req, res) => {
     try{
         const user = await User.findById(id);
         if(!user){
-            res.status(400).json({"msg": "User not found"})
+            res.status(400).json({"message": "User not found"})
         }else{
-            res.status(200).json({"msg": "User found", "User": user})
+            res.status(200).json({"message": "User found", "User": user})
         }
     }catch(error){
         console.log(error)
-        res.status(500).json({"msg": "Error on finding user", "Error": error})
+        res.status(500).json({"message": "Error on finding user"})
     }
 }
 const signUp = async (request, response) => {
@@ -33,7 +33,7 @@ const signUp = async (request, response) => {
   try {
     const foundUser = await User.findOne({ email: user.email });
     if (foundUser) {
-      response.status(400).json({ msg: "user already exist" });
+      response.status(400).json({ message: "user already exist" });
     } else {
         const salt = await bcrypt.genSalt(10);
         user.password = await bcrypt.hash(user.password, salt)
@@ -42,11 +42,11 @@ const signUp = async (request, response) => {
         await newUser.save();
         response
             .status(200)
-            .json({ user: newUser, msg: " user successfully added" });
+            .json({ user: newUser, message: " user successfully added" });
     }
   } catch (error) {
     console.error(error);
-    response.status(500).json({ msg: "error on adding user", error });
+    response.status(500).json({ message: "Error on adding user"});
   }
 };
 
@@ -54,7 +54,8 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const logIn = async (req, res) =>{
-    const {email, password} = req.body;try {
+    const {email, password} = req.body;
+    try {
         const user = await User.findOne({ email });
         if (!user) {
           return res.status(404).json({ message: 'User not registered' });
@@ -88,12 +89,12 @@ const deleteUser = async (req, res) => {
     try{
         const user = await User.findByIdAndDelete(id)
         if(!user){
-            return res.status(400).json({"msg": "User not found"})
+            return res.status(400).json({"message": "User not found"})
         }
-        return res.status(200).json({"msg": "User deleted", "user": user})
+        return res.status(200).json({"message": "User deleted", "user": user})
     }catch(error){
         console.log(`Error: ${error}`)
-        return res.status(500).json({"msg": "Error on deleting user"})
+        return res.status(500).json({"message": "Error on deleting user"})
     }
         
 };
@@ -104,7 +105,7 @@ const updateBalance = async(req, res) => {
     try{
         var user = await User.findById(userId)
         if(!user){
-            res.status(400).json({"msg": "User not found"})
+            res.status(400).json({"message": "User not found"})
         }else{
             var balance = user.balance
             console.log(user)
@@ -112,11 +113,11 @@ const updateBalance = async(req, res) => {
                 {"_id": userId},
                 {$set: {balance: (balance + operation)}}
             )
-            res.status(200).json({"msg": "Balance updated"})
+            res.status(200).json({"message": "Balance updated"})
         }
     }catch(error){
         console.log(error)
-        res.status(500).json({"msg": "Error on updating Balance."})
+        res.status(500).json({"message": "Error on updating Balance."})
     }
 }
 
