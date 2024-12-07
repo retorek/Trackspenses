@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import NavigationBar from "../components/NavigationBar";
-import Footer from "../components/Footer";
+import NavigationBar from "../components/layouts/NavigationBar";
+import Footer from "../components/layouts/Footer";
 
 export default function ContactUsPage() {
   const [formData, setFormData] = useState({

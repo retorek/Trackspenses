@@ -68,7 +68,7 @@
 // export default Reviews;
 
 import React from 'react';
-import ReviewCard from './ReviewCard';
+import ReviewCard from '../ui/ReviewCard';
 import { Carousel} from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';

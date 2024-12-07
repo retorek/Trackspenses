@@ -1,9 +1,9 @@
 import React from "react";
-import NavigationBar from "../components/NavigationBar";
-import Block from "../components/Block";
-import FeaturesBlock from "../components/FeaturesBlock";
-import Reviews from "../components/Reviews";
-import Footer from "../components/Footer"
+import NavigationBar from "../components/layouts/NavigationBar";
+import Block from "../components/layouts/Block";
+import FeaturesBlock from "../components/layouts/FeaturesBlock";
+import Reviews from "../components/layouts/Reviews";
+import Footer from "../components/layouts/Footer"
 import image1 from "../assets/image 1.png";
 import image2 from "../assets/image 2.png";
 import { faFileInvoiceDollar , faChartPie , faChartLine , faRobot} from '@fortawesome/free-solid-svg-icons';

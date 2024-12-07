@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import Feature from "./Feature";
+import Feature from "../ui/Feature";
 import '@fortawesome/fontawesome-svg-core/styles.css';
 
 

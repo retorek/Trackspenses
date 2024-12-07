@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Doughnut } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
-import NavigationBar from "../components/NavigationBar";
-import Footer from "../components/Footer";
+import NavigationBar from "../components/layouts/NavigationBar";
+import Footer from "../components/layouts/Footer";
 
 // Register Chart.js components
 ChartJS.register(ArcElement, Tooltip, Legend);
