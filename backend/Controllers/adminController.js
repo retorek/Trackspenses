@@ -75,7 +75,8 @@ const respondToRequest = async(req, res) => {
         const respondedRequest = await Request.findByIdAndUpdate(requestId, {$set: {response: adminResponse, status: 'in-progress'}})
         return res.status(200).json({message: "Responded to request successfully.", request: respondedRequest})
     }catch(error){  
-        console.log(`---Error--- ${error}`);        
+        console.log(`---Error--- ${error}`);
+        return res.status(500).json({message: "Error on responding to request."})        
     }
 }
 module.exports = {getUsers, getUserById, addAdmin, getRequests, respondToRequest}

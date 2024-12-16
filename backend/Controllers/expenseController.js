@@ -45,6 +45,9 @@ const addExpense = async (req, res) => {
     const {id}= req.user;
     var expense = req.body;
     try{
+        if(!expense.date){
+            expense.date = new Date()
+        }
         expense = {...expense, userId: id}
         const newExpense = new Expense(expense)
         expense = await newExpense.save()

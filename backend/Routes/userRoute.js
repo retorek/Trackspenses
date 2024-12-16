@@ -12,7 +12,6 @@ const {
 } = require("../Controllers/userControllers");
 const isAuth = require('../middleware/isAuth.js');
 const upload = require("../middleware/upload")
-userRoute.get("/users/:id", getUserById);
 userRoute.post("/signUp", signUp);
 userRoute.post("/logIn", logIn);
 userRoute.get("/users/me", isAuth, getInfo);

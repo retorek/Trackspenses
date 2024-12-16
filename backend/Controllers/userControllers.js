@@ -2,22 +2,8 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Request = require("../models/Request")
-const sendEmail = require("../api/email/sendEmail")
+//const sendEmail = require("../api/email/sendEmail")
 
-const getUserById = async (req, res) => {
-    const id = req.params.id;
-    try{
-        const user = await User.findById(id);
-        if(!user){
-            res.status(400).json({"message": "User not found"})
-        }else{
-            res.status(200).json({"message": "User found", "User": user})
-        }
-    }catch(error){
-        console.log(error)
-        res.status(500).json({"message": "Error on finding user"})
-    }
-}
 const signUp = async (request, response) => {
   const user = request.body;
   try {
@@ -113,7 +99,7 @@ const updateInfo = async (req, res) => {
     return res.status(200).json({message: "User information updated", user: newUser})
   }catch(error){
     console.log(`---Error--- ${error}`);
-    return res.status(500).json({message: "Error on retrieving user information."})
+    return res.status(500).json({message: "Error on updating user information."})
   }
 }
 
@@ -178,4 +164,4 @@ const submitRequest = async(req, res) => {
     res.status(500).json({message: "Error on sending request."})
   }
 }
-module.exports = { getUserById, signUp, logIn, getInfo, updateInfo, deleteUser, updateBalance, submitRequest};
+module.exports = { signUp, logIn, getInfo, updateInfo, deleteUser, updateBalance, submitRequest};
