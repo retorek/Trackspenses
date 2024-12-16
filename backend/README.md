@@ -61,11 +61,17 @@ This document outlines the API endpoints for managing users and their associated
 ### 4. **PUT http://localhost:8080/api/users/me**
 
 - **Description:**
-  - Update the authenticated user information
+  - Update the authenticated user information. User can update name, email, or password. He can update one of those informations or any combination between those informations.
 
 - **Input:**
   - **Headers:**
     - `Authorization`: A Bearer token in the format `Bearer <token>` for user authentication.
+  - **Body:**
+    - `name`: The name to be updated to.
+    - `oldEmail`: The old email to be replaced by.
+    - `newEmail`: The new email to be updated to.
+    - `oldPassword`: The old password to be replaced by.
+    - `newPassword`: The new password to be updated to.
 
 - **Output:**
   - A JSON response with:
