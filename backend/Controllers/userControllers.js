@@ -1,19 +1,9 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const getUsers = async (request, response) => {
-  try {
-    const users = await User.find();
-    if (users && users.length > 0) {
-      response.status(200).json({ users: users });
-    } else {
-      response.status(404).json({ msg: "No users found" });
-    }
-  } catch (error) {
-    console.error(error);
-    response.status(500).json({ message: "Error on getting users" });
-  }
-};
+const Request = require("../models/Request")
+const sendEmail = require("../api/email/sendEmail")
+
 const getUserById = async (req, res) => {
     const id = req.params.id;
     try{
@@ -37,12 +27,13 @@ const signUp = async (request, response) => {
     } else {
         const salt = await bcrypt.genSalt(10);
         user.password = await bcrypt.hash(user.password, salt)
-        const newUser = new User(user);
+        const newUser = new User({...user, role:'user'});
         console.log(`${newUser}`);
         await newUser.save();
         response
             .status(200)
             .json({ user: newUser, message: " user successfully added" });
+        //await sendEmail(user.email, "testing", "thank tou for testing")
     }
   } catch (error) {
     console.error(error);
@@ -66,7 +57,7 @@ const logIn = async (req, res) =>{
           return res.status(401).json({ message: 'Wrong Password' });
         }
     
-        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+        const token = jwt.sign({ id: user._id , role: user.role}, process.env.JWT_SECRET);
     
         res.json({
           message: 'Login successful',
@@ -83,6 +74,48 @@ const logIn = async (req, res) =>{
         res.status(500).json({ message: 'Error logging in' });
       }
     };
+
+const getInfo = async (req, res) => {
+  const id = req.user.id;
+
+  try{
+    const user = await User.findById(id);
+    if(!user){
+      return res.status(404).json({message: "User not found."})
+    }
+    return res.status(200).json({message: "Information retrieved successfully.", user: user})
+  }catch(error){
+    console.log(`---Error--- ${error}`);
+    return res.status(500).json({message: "Error on retrieving user information."})
+  }
+}
+
+const updateInfo = async (req, res) => {
+  const id = req.user.id;
+  try{
+    const user = await User.findById(id);
+    if(!user){
+      return res.status(404).json({message: "User not found."})
+    }
+    const {oldEmail, newEmail, name, oldPassword, newPassword} = req.body;
+    if(oldEmail && newEmail && (oldEmail === user.email)){
+      await User.findByIdAndUpdate(id, {$set: {email: newEmail}})
+    }
+    if(oldPassword && newPassword && (oldPassword === newPassword)){
+      const salt = await bcrypt.genSalt(10);
+      newPassword = await bcrypt.hash(user.password, salt);
+      await User.findByIdAndUpdate(id, {$set: {password: newPassword}});
+    }
+    if(name){
+      await User.findByIdAndUpdate(id, {$set: {name: name}})
+    }
+    const newUser = await User.findById(id)
+    return res.status(200).json({message: "User information updated", user: newUser})
+  }catch(error){
+    console.log(`---Error--- ${error}`);
+    return res.status(500).json({message: "Error on retrieving user information."})
+  }
+}
 
 const deleteUser = async (req, res) => {
     const id = req.user.id;
@@ -121,4 +154,28 @@ const updateBalance = async(req, res) => {
     }
 }
 
-module.exports = { getUsers, getUserById, signUp, logIn, deleteUser, updateBalance};
+const submitRequest = async(req, res) => {
+  const userId = req.user.id;
+  const {title, description} = req.body;
+  const filePath = req.filePath;
+
+  try{
+    if(!title || !description){
+      return res.status(400).json({message: "Missing informations."})
+    }
+
+    const newRequest = new Request({
+      userId: userId,
+      title: title,
+      description: description,
+      file: filePath
+    })
+    const request = await newRequest.save()
+
+    return res.status(200).json({message: "Request sent successfully.", request: request})
+  }catch(error){
+    console.log(`---Error--- ${error}`);
+    res.status(500).json({message: "Error on sending request."})
+  }
+}
+module.exports = { getUserById, signUp, logIn, getInfo, updateInfo, deleteUser, updateBalance, submitRequest};

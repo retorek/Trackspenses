@@ -29,6 +29,6 @@ const requestSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-const Request = mongoose.model('Request', requestSchema);
+const Request = mongoose.model('Request', requestSchema, 'Request');
 
 module.exports = Request;

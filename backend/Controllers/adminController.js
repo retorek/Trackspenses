@@ -1,0 +1,81 @@
+const User = require('../models/User');
+const Request = require('../models/Request')
+
+const getUsers = async (request, response) => {
+    try {
+      const users = await User.find();
+      if (users && users.length > 0) {
+        response.status(200).json({ users: users });
+      } else {
+        response.status(404).json({ msg: "No users found" });
+      }
+    } catch (error) {
+      console.error(error);
+      response.status(500).json({ message: "Error on getting users" });
+    }
+};
+
+const getUserById = async (req, res) => {
+    const id = req.params.id;
+    try{
+        const user = await User.findById(id);
+        if(!user){
+            res.status(400).json({"message": "User not found"})
+        }else{
+            res.status(200).json({"message": "User found", "User": user})
+        }
+    }catch(error){
+        console.log(error)
+        res.status(500).json({"message": "Error on finding user"})
+    }
+}
+
+const addAdmin = async (req, res) => {
+    const userId = req.params.id;
+    try{
+        const user = await User.findById(userId)
+        if(!user){
+            res.status(400).json({"message": "User not found"})
+        }else{
+            if(user.role === "admin"){
+                res.status(400).json({"message": "This user is already have admin privelage."})
+            }
+            await User.updateOne(
+                {"_id": userId}, 
+                {$set: {role: "admin"}})
+            res.status(200).json({"message": "Admin added succesfully", "user": user})
+        }
+    }catch(error){
+        console.log(error)
+        res.status(500).json({"message": "Error on adding admin."})
+    }
+}
+
+const getRequests = async (req, res) => {
+    try{
+        const requests = await Request.find()
+        if(!requests){
+            return res.status(400).json({message: "No requests found."})
+        }
+        return res.status(200).json({message: "Requests retrieved successfully.", requests: requests})
+    }catch(error){
+        console.log(`---Error--- ${error}`);
+        res.status(500).json({message: "Error on retrieving requests"})
+    }
+};
+
+const respondToRequest = async(req, res) => {
+    const {adminResponse} = req.body;
+    const requestId = req.params.id;
+    try{
+        const request = await Request.findById(requestId);
+        if(!request){
+            return res.status(400).json({message: "Request not found."})
+        }
+        const respondedRequest = await Request.findByIdAndUpdate(requestId, {$set: {response: adminResponse, status: 'in-progress'}})
+        return res.status(200).json({message: "Responded to request successfully.", request: respondedRequest})
+    }catch(error){  
+        console.log(`---Error--- ${error}`);        
+    }
+}
+module.exports = {getUsers, getUserById, addAdmin, getRequests, respondToRequest}
