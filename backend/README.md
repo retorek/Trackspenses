@@ -114,7 +114,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 7. **POSt http://localhost:8080/api/user/request**
+### 7. **POST http://localhost:8080/api/user/request**
 
 - **Description:**
   - Update the authenticated user's balance.
