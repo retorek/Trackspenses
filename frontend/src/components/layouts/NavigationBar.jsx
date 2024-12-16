@@ -85,7 +85,7 @@ export default function NavigationBar() {
           <Link style={anchorStyle} to="/profilemenupage">Profile Menu</Link>
         </Nav.Link>
         <Nav.Link>
-          <Link to="/login">
+          <Link to="/signin">
             <button style={buttonStyle}>
               <b>Login</b>
             </button>
