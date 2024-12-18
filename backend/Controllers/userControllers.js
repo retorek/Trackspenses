@@ -78,21 +78,26 @@ const getInfo = async (req, res) => {
 
 const updateInfo = async (req, res) => {
   const id = req.user.id;
+  var {name, oldPassword, newPassword} = req.body;
+
   try{
     const user = await User.findById(id);
+
     if(!user){
       return res.status(404).json({message: "User not found."})
     }
-    const {oldEmail, newEmail, name, oldPassword, newPassword} = req.body;
-    if(oldEmail && newEmail && (oldEmail === user.email)){
-      await User.findByIdAndUpdate(id, {$set: {email: newEmail}})
-    }
-    if(oldPassword && newPassword && (oldPassword === newPassword)){
-      const salt = await bcrypt.genSalt(10);
-      newPassword = await bcrypt.hash(user.password, salt);
-      await User.findByIdAndUpdate(id, {$set: {password: newPassword}});
+    if(oldPassword && newPassword){
+      const isPasswordValid = await bcrypt.compare(oldPassword, user.password);
+      if (!isPasswordValid) {
+        return res.status(406).json({ message: 'Wrong Password' });
+      }else {
+        const salt = await bcrypt.genSalt(10);
+        newPassword = await bcrypt.hash(newPassword, salt);
+        await User.findByIdAndUpdate(id, {$set: {password: newPassword}});
+      }
     }
     if(name){
+      console.log(name)
       await User.findByIdAndUpdate(id, {$set: {name: name}})
     }
     const newUser = await User.findById(id)
@@ -164,4 +169,20 @@ const submitRequest = async(req, res) => {
     res.status(500).json({message: "Error on sending request."})
   }
 }
-module.exports = { signUp, logIn, getInfo, updateInfo, deleteUser, updateBalance, submitRequest};
+
+const getRequests = async (req, res) => {
+  const userId = req.user.id;
+
+  try{
+    const requests = await Request.find({userId: userId})
+    if(requests && requests.length > 0){
+      return res.status(200).json({message: "Requests retrieved successfully.", requests: requests})
+    }else {
+      return res.status(404).json({message: "No requests found."})
+    }
+  }catch(error){
+    console.log(`---Error--- ${error}`);
+    res.status(500).json({message: "Error on retrieving requests."})
+  }
+}
+module.exports = { signUp, logIn, getInfo, updateInfo, deleteUser, updateBalance, submitRequest, getRequests};

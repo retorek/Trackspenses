@@ -1,5 +1,8 @@
 const Expense = require("../models/Expense")
 const User = require("../models/User")
+const {categorize} = require("../api/suggestions/categorize")
+const {call} = require("../api/suggestions/llmCall")
+const {parse} = require("date-fns")
 
 const getExpenses = async (req, res) => {
     var fromDate = new Date()
@@ -20,9 +23,7 @@ const getExpenses = async (req, res) => {
         toDate = new Date(year, month, day + 1, 23, 59, 59, 999)
     }
     try{
-        console.log(fromDate, toDate)
         const {id} = req.user;
-        console.log(id)
         const expenses = await Expense.find({
             userId: id,
             date: {
@@ -33,10 +34,12 @@ const getExpenses = async (req, res) => {
         if(expenses.length == 0){
             return res.status(404).json({message: "No registred expenses."})
         }
-        return res.status(200).json(({message: "Expensers retrieved.", expenses: expenses}))
+        const categories = categorize(expenses)
+        //console.log(await call(categories))
+        return res.status(200).json(({message: "Expensers retrieved.", expenses: expenses, categories: categories}))
     }catch(error){
         console.log(error)            
-        return res.status(401).json({message: "Got error extracting expenses, retry later."})
+        return res.status(500).json({message: "Got error extracting expenses, retry later."})
     }       
 }
 
@@ -47,11 +50,16 @@ const addExpense = async (req, res) => {
     try{
         if(!expense.date){
             expense.date = new Date()
+        }else{
+            expense.date = new Date(expense.date + 'T00:00:00'); 
+            expense.date.setMinutes(expense.date.getMinutes() - expense.date.getTimezoneOffset());
         }
+        console.log(expense.date)
         expense = {...expense, userId: id}
         const newExpense = new Expense(expense)
         expense = await newExpense.save()
         const user = await User.findById(id)
+        console.log(id)
         balance = user.balance
         console.log(user)
         await User.updateOne(
@@ -62,7 +70,7 @@ const addExpense = async (req, res) => {
     }catch(error){
         await Expense.findByIdAndDelete(expense._id)
         console.log(error)
-        res.status(401).json({message: "Got error while adding the expense, retry later."})
+        res.status(500).json({message: "Got error while adding the expense, retry later."})
     }
 }
 

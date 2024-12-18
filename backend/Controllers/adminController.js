@@ -79,4 +79,23 @@ const respondToRequest = async(req, res) => {
         return res.status(500).json({message: "Error on responding to request."})        
     }
 }
-module.exports = {getUsers, getUserById, addAdmin, getRequests, respondToRequest}
+
+const removeAdmin = async(req, res) => {
+    const id = req.params.id;
+
+    try{
+        const user = await User.findById(id)
+        if(!user){
+            return res.status(400).json({message: "User not found."})
+        }
+        if(user.role !== "admin"){
+            return res.status(401).json({message: "User is not an admin"})
+        }
+        await User.findByIdAndUpdate(id, {$set: {role: "user"}})
+        return res.status(200).json({message: "User role updated."})
+    }catch(error){
+        console.log(`---Error--- ${error}`)
+        return res.status(500).json({message: "Error on removing admin."})
+    }
+}
+module.exports = {getUsers, getUserById, addAdmin, removeAdmin,getRequests, respondToRequest}
