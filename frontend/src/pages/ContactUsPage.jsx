@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import NavigationBar from "../components/layouts/NavigationBar";
 import Footer from "../components/layouts/Footer";
+import axios from 'axios';
 
 export default function ContactUsPage() {
   const [formData, setFormData] = useState({
     subject: "",
     message: "",
+    file: "",
   });
 
   const handleChange = (e) => {
@@ -17,11 +19,28 @@ export default function ContactUsPage() {
     setFormData({ subject: "", message: "" });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert("Your message has been sent!");
-    handleClear();
+    const token = localStorage.getItem('authToken');
+    try {
+      const response = await axios.post(
+        `http://localhost:8080/api/users/request`,
+        {
+          title: formData.subject,
+          description: formData.message,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      alert(response.data.message);
+      handleClear();
+    } catch (error) {
+      console.error("Error sending request:", error);
+      alert("Could not send your message. Please try again.");
+    }
   };
+  
 
   return (
     <div

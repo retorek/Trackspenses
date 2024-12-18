@@ -7,6 +7,7 @@ import SignUpPage from "./pages/SignUpPage";
 import ContactUsPage from "./pages/ContactUsPage";
 import AboutUsPage from "./pages/AboutUsPage";
 import ProfileMenuPage from './pages/ProfileMenuPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 
@@ -21,6 +22,7 @@ function App() {
           <Route path="/contactus" element={<ContactUsPage/>}></Route>
           <Route path="/aboutus" element={<AboutUsPage/>}></Route>
           <Route path='/profilemenupage' element={<ProfileMenuPage/>}></Route>
+          <Route path='/admindashboardpage' element={<AdminDashboardPage/>}></Route> 
         </Routes>
       </BrowserRouter>
   );

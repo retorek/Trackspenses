@@ -1,120 +1,107 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import AddExpense from '../components/sidebarelements/AddExpense';
+import UpdateBalance from '../components/sidebarelements/UpdateBalance';
+import UpdateInfo from '../components/sidebarelements/handleUpdateInfo';
 import Footer from '../components/layouts/Footer';
 import NavigationBar from '../components/layouts/NavigationBar';
+import SideBar from '../components/layouts/SideBar'; // Import the Sidebar
 
 const ProfileMenuPage = () => {
   const [userData, setUserData] = useState(null);
   const [expenses, setExpenses] = useState([]);
   const [balance, setBalance] = useState(0);
-  const [balanceUpdate, setBalanceUpdate] = useState(""); // Input for updating balance
-  const [newExpense, setNewExpense] = useState({
-    category: "",
-    amount: "",
-    description: "",
-    date:"",
-  }); // Form state for adding expenses
+  const [activeComponent, setActiveComponent] = useState('addExpense'); // To manage the active component
+
   const navigate = useNavigate();
 
   // Fetch user data (balance and expenses)
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const token = localStorage.getItem('authToken'); // Auth token
-        const userId = localStorage.getItem('id'); // User ID from localStorage
-        console.log(userId);
+        const token = localStorage.getItem('authToken'); // Retrieve token
+        if (!token) {
+          console.error("No token found. User not authenticated.");
+          alert("You are not authenticated. Please log in.");
+          navigate('/signin');
+          return;
+        }
 
         // Fetch user balance and data
-        const response = await axios.get(`http://localhost:8080/api/users/${userId}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const response = await axios.get("http://localhost:8080/api/users/me", {
+          headers: { Authorization: `Bearer ${token}` },
         });
-
-        setUserData(response.data.User);
-        setBalance(response.data.User.balance);
+        console.log("User data response:", response.data); // Debug the user data response
+        setUserData(response.data.user);
+        setBalance(response.data.user.balance);
 
         // Fetch user expenses
-        const res = await axios.get("http://localhost:8080/api/users/expenses", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const res = await axios.get("http://localhost:8080/api/expenses", {
+          headers: { Authorization: `Bearer ${token}` },
         });
-        setExpenses(res.data.expenses); // Assuming backend sends expenses array
+        console.log("Expenses response:", res.data); // Debug the expenses response
+
+        if (res.data.expenses && res.data.expenses.length > 0) {
+          setExpenses(res.data.expenses);
+        } else {
+          setExpenses([]);
+          console.log("No expenses found.");
+        }
       } catch (error) {
-        console.error('Error fetching user data:', error);
-        alert('Could not fetch user data');
+        console.error('Error fetching user data:', error.response ? error.response.data : error.message);
+        alert(
+          error.response && error.response.data && error.response.data.message
+            ? error.response.data.message
+            : 'Could not fetch user data'
+        );
       }
     };
 
     fetchUserData();
-  }, []);
+  }, [navigate]);
 
-  // Update balance function
-  const handleBalanceUpdate = async () => {
+  // Logout function
+  const handleLogout = () => {
+    localStorage.removeItem('authToken'); // Clear token
+    localStorage.removeItem('id'); // Clear user ID
+    alert('You have been logged out.');
+    navigate('/signin'); // Redirect to login page
+  };
+
+  const handleDeleteAccount = async () => {
     const token = localStorage.getItem('authToken');
     try {
-      // Send the operation to the backend
-      const response = await axios.put(
-        `http://localhost:8080/api/users/updateBalance`,
-        { operation: parseFloat(balanceUpdate) }, // Operation: number to add/subtract
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await axios.delete('http://localhost:8080/api/users', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-      // Update the balance on the frontend after a successful response
-      alert(response.data.message);
-      setBalance((prevBalance) => prevBalance + parseFloat(balanceUpdate));
-      setBalanceUpdate(""); // Clear the input field
+      alert(response.data.message); // Show the success message
+      localStorage.removeItem('authToken'); // Clear the token from localStorage
+      localStorage.removeItem('id'); // Clear the user ID from localStorage
+      navigate('/signin'); // Redirect to the login page after successful deletion
     } catch (error) {
-      console.error('Error updating balance:', error);
-      alert('Could not update balance');
+      console.error('Error deleting account:', error);
+      alert(error.response?.data?.message || 'Could not delete the account.');
     }
   };
 
-  // Handle form change for adding an expense
-  const handleExpenseChange = (e) => {
-    const { name, value } = e.target;
-    setNewExpense({ ...newExpense, [name]: value });
-  };
-
-  // Add expense function
-  const handleAddExpense = async (e) => {
-    e.preventDefault();
+  // Delete expense function
+  const handleDeleteExpense = async (expenseId) => {
     const token = localStorage.getItem('authToken');
     try {
-      console.log(token)
-      const response = await axios.post(
-        `http://localhost:8080/api/expenses`,
-        newExpense, // Send the new expense data
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await axios.delete(`http://localhost:8080/api/expenses`, {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { id: expenseId }, // Pass the expense ID in the request body
+      });
 
-      // Alert success and refresh balance and expenses
       alert(response.data.message);
-      setNewExpense({ category: "", amount: "", description: "",date:"" }); // Clear the form
 
-      // Fetch updated balance and expenses
-      const updatedUser = await axios.get(`http://localhost:8080/api/users/${localStorage.getItem('id')}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setBalance(updatedUser.data.User.balance);
-
-      const updatedExpenses = await axios.get("http://localhost:8080/api/expenses", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setExpenses(updatedExpenses.data.expenses);
+      // Remove the deleted expense from the local state
+      setExpenses(expenses.filter((expense) => expense._id !== expenseId));
     } catch (error) {
-      console.error('Error adding expense:', error);
-      alert('Could not add expense. Please try again.');
+      console.error('Error deleting expense:', error);
+      alert('Could not delete expense.');
     }
   };
 
@@ -123,109 +110,91 @@ const ProfileMenuPage = () => {
     navigate('/signin');
   }
 
+  // Function to render the selected sidebar component
+  const renderSidebarComponent = () => {
+    switch (activeComponent) {
+      case 'addExpense':
+        return <AddExpense />;
+      case 'updateBalance':
+        return <UpdateBalance />;
+      case 'updateInfo':
+        return <UpdateInfo />;
+      default:
+        return <h3>Welcome!</h3>;
+    }
+  };
+
   return (
     <div>
       <NavigationBar />
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <h1>Welcome, {userData ? userData.name : 'Loading...'}</h1>
-        <h3>Balance: ${balance}</h3>
+      <div style={{ display: 'flex' }}>
+        <SideBar setActiveComponent={setActiveComponent} /> {/* Sidebar added here */}
+        <div style={{ flex: 1, padding: '2rem' }}>
+          <h1>Welcome, {userData ? userData.name : 'Loading...'}</h1>
+          <h3>Balance: ${balance}</h3>
 
-        {/* Update Balance Section */}
-        <div style={{ marginTop: '1rem' }}>
-          <h3>Update Balance</h3>
-          <input
-            type="number"
-            value={balanceUpdate}
-            onChange={(e) => setBalanceUpdate(e.target.value)}
-            placeholder="Enter amount (+ or -)"
-            style={{ padding: '0.5rem', marginRight: '1rem' }}
-          />
-          <button
-            onClick={handleBalanceUpdate}
-            style={{
-              padding: '0.5rem 1rem',
-              backgroundColor: 'green',
-              color: 'white',
-              border: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            Update Balance
-          </button>
-        </div>
+          
 
-        {/* Add Expense Section */}
-        <div style={{ marginTop: '2rem' }}>
-          <h3>Add Expense</h3>
-          <form onSubmit={handleAddExpense}>
-            <input
-              type="text"
-              name="category"
-              value={newExpense.category}
-              onChange={handleExpenseChange}
-              placeholder="Category"
-              required
-              style={{ padding: '0.5rem', marginBottom: '1rem', width: '200px' }}
-            />
-            <input
-              type="date"
-              name="date"
-              value={newExpense.date}
-              onChange={handleExpenseChange}
-              placeholder=""
-              required
-              style={{ padding: '0.5rem', marginBottom: '1rem', width: '200px' }}
-            />
-            <br />
-            <input
-              type="number"
-              name="amount"
-              value={newExpense.amount}
-              onChange={handleExpenseChange}
-              placeholder="Amount"
-              required
-              style={{ padding: '0.5rem', marginBottom: '1rem', width: '200px' }}
-            />
-            <br />
-            <textarea
-              name="description"
-              value={newExpense.description}
-              onChange={handleExpenseChange}
-              placeholder="Description"
-              style={{ padding: '0.5rem', marginBottom: '1rem', width: '200px', height: '80px' }}
-            ></textarea>
-            <br />
+          {/* Logout Button */}
+          <div style={{ marginTop: '1rem' }}>
             <button
-              type="submit"
+              onClick={handleLogout}
               style={{
                 padding: '0.5rem 1rem',
-                backgroundColor: 'blue',
+                backgroundColor: 'red',
                 color: 'white',
                 border: 'none',
                 cursor: 'pointer',
               }}
             >
-              Add Expense
+              Logout
             </button>
-          </form>
-        </div>
+            <br />
+            <button
+              onClick={handleDeleteAccount}
+              style={{
+                padding: '0.5rem 1rem',
+                backgroundColor: 'darkred',
+                color: 'white',
+                border: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              Delete Account
+            </button>
+          </div>
 
-        <h3>Your Expenses:</h3>
-        <ul>
-          {expenses.length > 0 ? (
-            expenses.map((expense) => (
-              <li key={expense._id}>
-                <strong>Category:</strong> {expense.category} - <strong>Amount:</strong> ${expense.amount}
-                <br />
-                <strong>Description:</strong> {expense.description}
-                <br />
-                <strong>Date:</strong> {new Date(expense.date).toLocaleDateString()}
-              </li>
-            ))
-          ) : (
-            <p>No expenses found.</p>
-          )}
-        </ul>
+          {/* List of Expenses */}
+          <h3>Your Expenses:</h3>
+          <ul>
+            {expenses.length > 0 ? (
+              expenses.map((expense) => (
+                <li key={expense._id}>
+                  <strong>Category:</strong> {expense.category} - <strong>Amount:</strong> ${expense.amount}
+                  <br />
+                  <strong>Description:</strong> {expense.description}
+                  <br />
+                  <strong>Date:</strong> {new Date(expense.date).toLocaleDateString()}
+                  <br />
+                  <button
+                    onClick={() => handleDeleteExpense(expense._id)}
+                    style={{
+                      padding: '0.3rem 0.7rem',
+                      backgroundColor: 'red',
+                      color: 'white',
+                      border: 'none',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Delete
+                  </button>
+                </li>
+              ))
+            ) : (
+              <p>No expenses found.</p>
+            )}
+          </ul>
+        </div>
       </div>
       <Footer />
     </div>
