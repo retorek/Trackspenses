@@ -4,7 +4,7 @@ import { Container, Row, Col, Card, Form, Button } from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../styles/EditProfileStyle.css";  
 import Footer from "../components/layouts/Footer";
-import NavigationBar1 from "../components/layouts/NavigationBar1";
+import NavigationBar from "../components/layouts/NavigationBar";
 
 const UpdateInfo = () => {
   const [updateInfo, setUpdateInfo] = useState({
@@ -46,7 +46,7 @@ const UpdateInfo = () => {
 
   return (
     <div>
-      <NavigationBar1 />
+      <NavigationBar />
       <Container className="mt-4">
         <Row className="justify-content-center">
           <Col md={8} lg={6}>

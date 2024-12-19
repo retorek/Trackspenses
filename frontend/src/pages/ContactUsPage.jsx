@@ -6,8 +6,9 @@ import ContactUsStyle from "../styles/ContactUsStyle.css";
 
 export default function ContactUsPage() {
   const [formData, setFormData] = useState({
-    subject: "",
-    message: "",
+    title: "",
+    description: "",
+    file:"",
   });
 
   const [fileName, setFileName] = useState("");  // State to store file name
@@ -19,26 +20,28 @@ export default function ContactUsPage() {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
+    setFormData({ ...formData, file: file });
     if (file) {
       setFileName(file.name);  // Update the file name state
     }
   };
 
   const handleClear = () => {
-    setFormData({ subject: "", message: "" });
+    setFormData({ title: "", description: "" });
     setFileName("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const temp = new FormData()
+    temp.append("title",formData.title)
+    temp.append("description",formData.description)
+    temp.append("file",formData.file)
     const token = localStorage.getItem('authToken');
     try {
       const response = await axios.post(
         `http://localhost:8080/api/users/request`,
-        {
-          title: formData.subject,
-          description: formData.message,
-        },
+        temp,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -61,19 +64,19 @@ export default function ContactUsPage() {
           <label className="contact-label">Subject</label>
           <input 
             type="text" 
-            name="subject"
-            value={formData.subject}
+            name="title"
+            value={formData.title}
             onChange={handleChange}
-            placeholder="Subject"
+            placeholder="Title"
             required
             className="input-field"
           />
           <label className="contact-label">Message</label>
           <textarea
-            name="message"
-            value={formData.message}
+            name="description"
+            value={formData.description}
             onChange={handleChange}
-            placeholder="Your message"
+            placeholder="Your description"
             required
             className="input-textarea"
           />

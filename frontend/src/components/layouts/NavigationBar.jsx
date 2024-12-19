@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Nav } from "react-bootstrap";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
+import { jwtDecode } from "jwt-decode";
 
 export default function NavigationBar() {
   const logoStyle = {
@@ -13,6 +14,7 @@ export default function NavigationBar() {
   const [navStyle, setNavStyle] = useState();
   const [linksStyle, setLinksStyles] = useState();
   const [seperationStyle, setSeperationStyle] = useState();
+  const [isAdmin, setIsAdmin] = useState(false); // State to track if user is admin
 
   const anchorStyle = {
     textDecoration: "none",
@@ -23,7 +25,7 @@ export default function NavigationBar() {
   };
 
   const anchorHoverStyle = {
-    color: "#97d069", 
+    color: "#97d069",
   };
 
   const buttonStyle = {
@@ -83,7 +85,20 @@ export default function NavigationBar() {
       }
     };
 
+    const checkAdminStatus = () => {
+      const token = localStorage.getItem("authToken");
+      if (token) {
+        // Assuming the user's role is saved in localStorage (you may adjust it if it's different)
+        const {role} = jwtDecode(token); // Replace with actual role check logic
+        console.log(role)
+        if (role === "admin") {
+          setIsAdmin(true);
+        }
+      }
+    };
+
     handleResize();
+    checkAdminStatus(); // Check if user is an admin
     window.addEventListener("resize", handleResize);
   }, []);
 
@@ -122,6 +137,21 @@ export default function NavigationBar() {
             </button>
           </Link>
         </Nav.Link>
+
+        {/* Admin-only button */}
+        {isAdmin && (
+          <Nav.Link>
+            <Link to="/admindashboardpage">
+              <button
+                style={isHovered ? buttonHoverStyle : buttonStyle}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+              >
+                Admin Dashboard
+              </button>
+            </Link>
+          </Nav.Link>
+        )}
       </Nav>
     </div>
   );

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate from react-router-dom
 import AddExpense from '../sidebarelements/AddExpense';
 import UpdateBalance from '../sidebarelements/UpdateBalance';
+import MonthlyReports from '../sidebarelements/MonthlyReports'; // Import MonthlyReports
+import Analytics from '../sidebarelements/Analytics'; // Import Analytics
 import axios from 'axios';
 
 const SideBar = () => {
@@ -47,6 +49,10 @@ const SideBar = () => {
         return <AddExpense />;
       case 'updateBalance':
         return <UpdateBalance />;
+      case 'monthlyReports':
+        return <MonthlyReports />; // Render MonthlyReports component
+      case 'analytics':
+        return <Analytics />; // Render Analytics component
       default:
         return <h3>Welcome!</h3>;
     }
@@ -82,6 +88,19 @@ const SideBar = () => {
             onClick={() => setActiveComponent('updateBalance')}
           >
             Update Balance
+          </li>
+          {/* New menu options */}
+          <li
+            className="custom-button"
+            onClick={() => setActiveComponent('monthlyReports')}
+          >
+            Monthly Reports
+          </li>
+          <li
+            className="custom-button"
+            onClick={() => setActiveComponent('analytics')}
+          >
+            Analytics & Suggestions
           </li>
         </ul>
 

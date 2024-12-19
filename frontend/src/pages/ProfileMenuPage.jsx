@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Footer from '../components/layouts/Footer';
-import NavigationBar1 from '../components/layouts/NavigationBar1';
+import NavigationBar from '../components/layouts/NavigationBar';
 import SideBar from '../components/layouts/SideBar';
 import ProfileMenuPageS from '../styles/ProfileMenuPageS.css';
 import { FaRegUser, FaRegMoneyBillAlt, FaTrashAlt } from 'react-icons/fa';
@@ -12,12 +12,15 @@ const ProfileMenuPage = () => {
   const [expenses, setExpenses] = useState([]);
   const [balance, setBalance] = useState(0);
   const [activeComponent, setActiveComponent] = useState('addExpense');
+  const [requests, setRequests] = useState([]);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const token = localStorage.getItem('authToken');
+        const token = localStorage.getItem('authToken'); // Retrieve token
         if (!token) {
           console.error("No token found. User not authenticated.");
           alert("You are not authenticated. Please log in.");
@@ -25,23 +28,33 @@ const ProfileMenuPage = () => {
           return;
         }
 
+        // Fetch user balance and data
         const response = await axios.get("http://localhost:8080/api/users/me", {
           headers: { Authorization: `Bearer ${token}` },
         });
+        console.log("User data response:", response.data); // Debug the user data response
         setUserData(response.data.user);
         setBalance(response.data.user.balance);
 
+        // Fetch user expenses
         const res = await axios.get("http://localhost:8080/api/expenses", {
           headers: { Authorization: `Bearer ${token}` },
         });
+        console.log("Expenses response:", res.data); // Debug the expenses response
+
         if (res.data.expenses && res.data.expenses.length > 0) {
           setExpenses(res.data.expenses);
         } else {
           setExpenses([]);
+          console.log("No expenses found.");
         }
       } catch (error) {
-        console.error('Error fetching user data:', error);
-        alert('Could not fetch user data');
+        console.error('Error fetching user data:', error.response ? error.response.data : error.message);
+        alert(
+          error.response && error.response.data && error.response.data.message
+            ? error.response.data.message
+            : 'Could not fetch user data'
+        );
       }
     };
 
@@ -70,9 +83,63 @@ const ProfileMenuPage = () => {
 
   
 
+  useEffect(() => {
+    const fetchUserRequests = async () => {
+      const token = localStorage.getItem("authToken");
+
+      if (!token) {
+        setMessage("User not authenticated.");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await axios.get("http://localhost:8080/api/users/request", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (response.data.requests && response.data.requests.length > 0) {
+          setRequests(response.data.requests);
+          setMessage(response.data.message || "Requests retrieved successfully.");
+        } else {
+          setMessage(response.data.message || "No requests found.");
+        }
+      } catch (error) {
+        console.error("Error fetching requests:", error);
+        setMessage("Error on retrieving requests.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserRequests();
+  }, []);
+
+  if (loading) {
+    return <p>Loading...</p>;
+  }
+
+  const openImage = (file) => {
+    if (!file) {
+      alert("No file to open.");
+      return;
+    }
+  
+    const filePath = file;
+    const pathSplit = filePath.split('-');
+    const userId = pathSplit[0];
+    const date = `${pathSplit[1]}-${pathSplit[2]}-${pathSplit[3].split('T')[0]}`;
+    const imageUrl = `http://localhost:8080/uploads/${userId}/${date}/${filePath}`;
+  
+    console.log("Opening Image URL:", imageUrl);
+    window.open(imageUrl, "_blank"); // Opens the image in a new tab
+  };
+
+  
+
   return (
     <div className="profile-menu-page">
-      <NavigationBar1 />
+      <NavigationBar />
       <div className="profile-content">
         <SideBar setActiveComponent={setActiveComponent} />
         <div className="profile-details">
@@ -110,6 +177,24 @@ const ProfileMenuPage = () => {
           </div>
         </div>
       </div>
+      <div>
+      <h1>User Requests</h1>
+      <p>{message}</p>
+      {requests.length > 0 ? (
+        <ul>
+          {requests.map((request) => (
+            <li key={request._id}>
+              <h4>{request.title}</h4>
+              <p>{request.description}</p>
+              {request.file && (<button onClick={() =>openImage(request.file)}>Open file</button>)}
+              <p><b>Status:</b> {request.status}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No requests available.</p>
+      )}
+    </div>
       <Footer />
     </div>
   );

@@ -56,15 +56,26 @@ const AddExpense = () => {
       <h3 className="header">Add Expense</h3>
       <form onSubmit={handleAddExpense} className="form">
         <div className="inputGroup">
-          <input
-            type="text"
-            name="category"
-            value={newExpense.category}
-            onChange={handleExpenseChange}
-            placeholder="Category"
-            required
-            className="input"
-          />
+        <select
+          name="category"
+          value={newExpense.category}
+          onChange={handleExpenseChange}
+          required
+          className="input"
+        >
+          <option value="" disabled>Select a category</option>
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Bills">Bills</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Health">Health</option>
+          <option value="Groceries">Groceries</option>
+          <option value="Clothes">Clothes</option>
+          <option value="Utilities">Utilities</option>
+          <option value="Savings">Savings</option>
+          <option value="Investment">Investment</option>
+          <option value="Miscellaneous">Miscellaneous</option>
+        </select>
           <input
             type="date"
             name="date"

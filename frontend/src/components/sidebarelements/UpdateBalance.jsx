@@ -29,9 +29,6 @@ const UpdateBalance = () => {
     <div className="update-balance-container">
       <div className="balance-card">
         <h3 className="header">Update Balance</h3>
-        <div className="balance-display">
-          <p className="current-balance">Current Balance: <span>{balance}</span></p>
-        </div>
         <div className="input-container">
           <input
             type="number"

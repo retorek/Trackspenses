@@ -1,18 +1,22 @@
 import React from "react";
-import { Navigate } from "react-router-dom";
-import { UserRole} from "./UserRole";
-function PrivateRoute({ children, allowedRoles }) {
-const role = UserRole();
-console.log(role)
-if (role) {
-return (
-<div>
-{allowedRoles.includes(role) ? children:<Navigate to="/" /> }
-</div>)
-}
-else {
-// No valid token or role, redirect to the login page
-return <Navigate to="/signIn" />; // Adjust the redirect route as needed
-}
-}
+import { Route, Redirect } from "react-router-dom";
+
+// PrivateRoute component checks if the user is an admin
+const PrivateRoute = ({ component: Component, ...rest }) => {
+  const isAdmin = localStorage.getItem("userRole") === "admin"; // Check if the user is an admin
+  
+  return (
+    <Route
+      {...rest}
+      render={(props) =>
+        isAdmin ? (
+          <Component {...props} />
+        ) : (
+          <Redirect to="/profilemenupage" /> // Redirect to profile page if not admin
+        )
+      }
+    />
+  );
+};
+
 export default PrivateRoute;
