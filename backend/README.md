@@ -208,9 +208,49 @@ This document outlines the API endpoints for managing users and their associated
     - `expense`: The deleted expense object (if successful).
 --- 
 
+### 12. **GET http://localhost:8080/api/expenses/reports**
+
+- **Description:**
+  - Get monthly reports .
+
+- **Input:**
+  - **Headers:**
+    - `Authorization`: A Bearer token in the format `Bearer <token>` for user authentication.
+
+- **Output:**
+  - A JSON response with:
+    - `message`: 
+        -`"No monthly reports found."`, `"Monthly reports retrieved successfully."`, or `"Got error on retrieving monthly reports."`.
+    - `reports`: An array of monthly reports (if successful).
+--- 
+
+### 13. **GET http://localhost:8080/api/expenses/analytics**
+
+- **Description:**
+  - Returns 
+    - Insights and suggestions based on the actual month spending alone (in case of the absence of last month spending), 
+    - Insights and suggestions based on the actual month spending and referencing the previous month (in case of the availability of both actual and previous month spendings) .
+    - Insights and suggestions based on the previous month spending alone(in case of the absence of the actual month spendings)
+
+- **Input:**
+  - **Headers:**
+    - `Authorization`: A Bearer token in the format `Bearer <token>` for user authentication.
+
+- **Output:**
+  - A JSON response with:
+    - `message`: 
+        -`"There's no previous monthly report to reference on the behavioral spending."`,
+        -`"Analytics and suggestions based on previous month spending, no spending report found for this month."`
+        -`"Analytics and suggestions based on this month spending, no spending for the previous month."`.
+        -`"Analytics and suggestions based on month-to-month spending."`
+        -`"Got error on retrieving suggestions."`
+    - `insights`: An array of insights on the spending (if successful).
+    - `suggestions`: A text meassge offering suggestions based on the insights (if successful).
+--- 
+
 ## Admin Management
 
-### 12. **GET http://localhost:8080/api/admin/users**
+### 14. **GET http://localhost:8080/api/admin/users**
 
 - **Description:**
   - Retrieve all registered users.
@@ -224,7 +264,7 @@ This document outlines the API endpoints for managing users and their associated
     - `users`: An array of user objects.
 ---
 
-### 13. **GET http://localhost:8080/api/admin/users/:id**
+### 15. **GET http://localhost:8080/api/admin/users/:id**
 
 - **Description:**
   - Retrieve details of a specific user by their ID.
@@ -241,7 +281,7 @@ This document outlines the API endpoints for managing users and their associated
     - `user`: The retrieved user object (if found).
 ---
 
-### 14. **PUT http://localhost:8080/api/admin/users/add/:id**
+### 16. **PUT http://localhost:8080/api/admin/users/add/:id**
 
 - **Description:**
   - Change the role of a regular user to admin role.
@@ -258,7 +298,7 @@ This document outlines the API endpoints for managing users and their associated
     - `user`: The retrieved user object (if added to admin).
 ---
 
-### 15. **PUT http://localhost:8080/api/admin/users/remove/:id**
+### 17. **PUT http://localhost:8080/api/admin/users/remove/:id**
 
 - **Description:**
   - Change the role of a admin to user role.
@@ -274,7 +314,7 @@ This document outlines the API endpoints for managing users and their associated
     - `message`: `"User is not an admin"`, `"User role updateed"`, `"User not found"`, or `"Error on removing admin"`.
     - `user`: The retrieved user object (if added to admin).
 ---
-### 16. **GET http://localhost:8080/api/admin/requests**
+### 18. **GET http://localhost:8080/api/admin/requests**
 
 - **Description:**
   - Retrieve all requests sent by users (complaints, bugs, errors ...).
@@ -290,7 +330,7 @@ This document outlines the API endpoints for managing users and their associated
 ---
 
 
-### 17. **PUT http://localhost:8080/api/admin/users/:id**
+### 19. **PUT http://localhost:8080/api/admin/users/:id**
 
 - **Description:**
   - Respond to a request.

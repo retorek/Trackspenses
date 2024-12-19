@@ -25,6 +25,7 @@ const reportSchema = new mongoose.Schema({
                 default: 0,
             },
         }),
+        default: () => new Map()
     },
 }, { timestamps: true });
 
