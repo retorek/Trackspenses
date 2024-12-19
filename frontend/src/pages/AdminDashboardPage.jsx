@@ -181,26 +181,26 @@ const AdminDashboardPage = () => {
     <div>
       <NavigationBar />
       <div className="dashboard-container">
-        <h1>Admin Dashboard</h1>
+        <h1 className="user-requests-header1">Admin Dashboard</h1>
 
         <div className="dashboard-section">
-          <h3>Users</h3>
+          <h3 className="user-requests-header">Users</h3>
           <div className="user-cards">
             {users.map((user) => (
               <div className="user-card" key={user._id}>
                 <h4>{user.name}</h4>
                 <p>Role: {user.role}</p>
                 <div className="user-actions">
-                  <button onClick={() => handleViewUserDetails(user._id)}>
+                  <button className='button1' onClick={() => handleViewUserDetails(user._id)}>
                     View Details
                   </button>
                   {user.role !== 'admin' && (
-                    <button onClick={() => handleChangeToAdmin(user._id)}>
+                    <button className="button" onClick={() => handleChangeToAdmin(user._id)}>
                       Make Admin
                     </button>
                   )}
                   {user.role !== 'user' && (
-                    <button onClick={() => handleRemoveAdmin(user._id)}>
+                    <button className='buttonV' onClick={() => handleRemoveAdmin(user._id)}>
                       Remove Admin
                     </button>
                   )}
@@ -228,8 +228,8 @@ const AdminDashboardPage = () => {
         )}
 
         <div className="dashboard-section">
-          <h3>User Requests</h3>
-          <div className="request-cards">
+        <h3 className="user-requests-header">User Requests</h3>
+        <div className="request-cards">
             {requests.map((request) => (
               <div className="request-card" key={request._id}>
                 <h4>{request.title}</h4>
@@ -239,20 +239,12 @@ const AdminDashboardPage = () => {
                   value={responseMessage}
                   onChange={(e) => setResponseMessage(e.target.value)}
                 />
-                <button onClick={() => handleRespondToRequest(request._id)}>
+                <button className="button4" onClick={() => handleRespondToRequest(request._id)}>
                   Respond
                 </button>
-                <button 
+                <button className='button3'
                   onClick={() => openImage(request.file)} // Arrow function ensures proper invocation
-                  style={{
-                    padding: "10px 20px",
-                    fontSize: "16px",
-                    cursor: "pointer",
-                    backgroundColor: "#007BFF",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "5px",
-                  }}
+                 
                 >
                   Open Image
                 </button>

@@ -177,22 +177,32 @@ const ProfileMenuPage = () => {
           </div>
         </div>
       </div>
-      <div>
-      <h1>User Requests</h1>
-      <p>{message}</p>
+      
+    <div className="reqs-card1">
+      <h1 className="reqs-title">User Requests</h1>
+      {message && <p className="reqs-message">{message}</p>}
       {requests.length > 0 ? (
-        <ul>
+        <ul className="reqs-list">
           {requests.map((request) => (
-            <li key={request._id}>
-              <h4>{request.title}</h4>
-              <p>{request.description}</p>
-              {request.file && (<button onClick={() =>openImage(request.file)}>Open file</button>)}
-              <p><b>Status:</b> {request.status}</p>
+            <li key={request._id} className="reqs-card">
+              <h4 className="reqs-card-title">{request.title}</h4>
+              <p className="reqs-card-description">{request.description}</p>
+              {request.file && (
+                <button
+                  className="reqs-file-button"
+                  onClick={() => openImage(request.file)}
+                >
+                  Open File
+                </button>
+              )}
+              <p className="reqs-card-status">
+                <b>Status:</b> {request.status}
+              </p>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No requests available.</p>
+        <p className="reqs-no-requests">No requests available.</p>
       )}
     </div>
       <Footer />

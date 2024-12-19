@@ -3,7 +3,7 @@ import logo from "../../assets/logo.jpeg";
 import { Link } from "react-router-dom";
 import { Nav } from "react-bootstrap";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser } from "@fortawesome/free-solid-svg-icons";
+import { faUser, faShieldAlt } from "@fortawesome/free-solid-svg-icons";
 import { jwtDecode } from "jwt-decode";
 
 export default function NavigationBar() {
@@ -14,7 +14,8 @@ export default function NavigationBar() {
   const [navStyle, setNavStyle] = useState();
   const [linksStyle, setLinksStyles] = useState();
   const [seperationStyle, setSeperationStyle] = useState();
-  const [isAdmin, setIsAdmin] = useState(false); // State to track if user is admin
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // Track if the user is logged in
 
   const anchorStyle = {
     textDecoration: "none",
@@ -37,6 +38,8 @@ export default function NavigationBar() {
     backgroundColor: "white",
     cursor: "pointer",
     transition: "background-color 0.3s, color 0.3s",
+    alignItems: "center",
+    gap: "5px",
   };
 
   const buttonHoverStyle = {
@@ -45,10 +48,8 @@ export default function NavigationBar() {
     color: "white",
   };
 
-  const [isHovered, setIsHovered] = useState(false);
-
-  const handleMouseEnter = () => setIsHovered(true);
-  const handleMouseLeave = () => setIsHovered(false);
+  const [isLoginHovered, setIsLoginHovered] = useState(false);
+  const [isAdminHovered, setIsAdminHovered] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -85,20 +86,19 @@ export default function NavigationBar() {
       }
     };
 
-    const checkAdminStatus = () => {
+    const checkLoginStatus = () => {
       const token = localStorage.getItem("authToken");
       if (token) {
-        // Assuming the user's role is saved in localStorage (you may adjust it if it's different)
-        const {role} = jwtDecode(token); // Replace with actual role check logic
-        console.log(role)
+        const { role } = jwtDecode(token);
+        setIsLoggedIn(true); // User is logged in
         if (role === "admin") {
-          setIsAdmin(true);
+          setIsAdmin(true); // User is admin
         }
       }
     };
 
     handleResize();
-    checkAdminStatus(); // Check if user is an admin
+    checkLoginStatus();
     window.addEventListener("resize", handleResize);
   }, []);
 
@@ -108,46 +108,64 @@ export default function NavigationBar() {
         <img src={logo} alt="trackspenses Logo" style={logoStyle} />
       </div>
       <Nav style={linksStyle}>
-        {[
-          { to: "/", label: "Home" },
-          { to: "/aboutus", label: "About Us" },
-          { to: "/contactus", label: "Contact Us" },
-          { to: "/profilemenupage", label: "Profile Menu" },
-        ].map(({ to, label }, index) => (
-          <Nav.Link key={index} style={seperationStyle}>
-            <Link
-              to={to}
-              style={anchorStyle}
-              onMouseEnter={(e) => (e.target.style.color = anchorHoverStyle.color)}
-              onMouseLeave={(e) => (e.target.style.color = anchorStyle.color)}
-            >
-              {label}
+        {[{ to: "/", label: "Home" }, { to: "/aboutus", label: "About Us" }, { to: "/contactus", label: "Contact Us" }].map(
+          ({ to, label }, index) => (
+            <Nav.Link key={index} style={seperationStyle}>
+              <Link
+                to={to}
+                style={anchorStyle}
+                onMouseEnter={(e) => (e.target.style.color = anchorHoverStyle.color)}
+                onMouseLeave={(e) => (e.target.style.color = anchorStyle.color)}
+              >
+                {label}
+              </Link>
+            </Nav.Link>
+          )
+        )}
+
+        {/* Display "Log In" button if not logged in */}
+        {!isLoggedIn && (
+          <Nav.Link>
+            <Link to="/signin">
+              <button
+                style={isLoginHovered ? buttonHoverStyle : buttonStyle}
+                onMouseEnter={() => setIsLoginHovered(true)}
+                onMouseLeave={() => setIsLoginHovered(false)}
+              >
+                <FontAwesomeIcon icon={faUser} />
+                <b>Log In</b>
+              </button>
             </Link>
           </Nav.Link>
-        ))}
-        <Nav.Link>
-          <Link to="/signin">
-            <button
-              style={isHovered ? buttonHoverStyle : buttonStyle}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            >
-              <FontAwesomeIcon icon={faUser} style={{ marginRight: "5px" }} />
-              <b>Log In</b>
-            </button>
-          </Link>
-        </Nav.Link>
+        )}
 
-        {/* Admin-only button */}
+        {/* Display "Profile Menu" if the user is logged in */}
+        {isLoggedIn && (
+          <Nav.Link>
+            <Link to="/profilemenupage">
+              <button
+                style={isLoginHovered ? buttonHoverStyle : buttonStyle}
+                onMouseEnter={() => setIsLoginHovered(true)}
+                onMouseLeave={() => setIsLoginHovered(false)}
+              >
+                <FontAwesomeIcon icon={faUser} />
+                <b>Profile Menu</b>
+              </button>
+            </Link>
+          </Nav.Link>
+        )}
+
+        {/* Display "Admin Dashboard" if the user is an admin */}
         {isAdmin && (
           <Nav.Link>
             <Link to="/admindashboardpage">
               <button
-                style={isHovered ? buttonHoverStyle : buttonStyle}
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={handleMouseLeave}
+                style={isAdminHovered ? buttonHoverStyle : buttonStyle}
+                onMouseEnter={() => setIsAdminHovered(true)}
+                onMouseLeave={() => setIsAdminHovered(false)}
               >
-                Admin Dashboard
+                <FontAwesomeIcon icon={faShieldAlt} />
+                <b>Admin Dashboard</b>
               </button>
             </Link>
           </Nav.Link>

@@ -1,0 +1,102 @@
+
+  .analytics-card {
+    background-color: #e6faf0;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .analytics-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+  }
+  
+  .analytics-header {
+    font-size: 1.8rem;
+    color: #4CAF50;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .analytics-message {
+    color: #ff5252;
+    font-weight: bold;
+    margin-bottom: 1rem;
+  }
+  
+  .analytics-content {
+    margin-top: 1rem;
+  }
+  
+  .analytics-details h4 {
+    font-size: 1.5rem;
+    color: #333;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  
+  .insights-list {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .insight-item {
+    background-color: #e6faf0;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    color: #333;
+    transition: background-color 0.3s ease;
+  }
+  
+  .insight-item:hover {
+    background-color: #d4f5e5;
+  }
+  
+  .suggestions-text {
+    background-color: #f7f7f7;
+    padding: 1rem;
+    border-radius: 8px;
+    color: #444;
+    font-size: 1rem;
+    margin-top: 1rem;
+    text-align: left;
+    word-wrap: break-word;
+  }
+  
+  .no-analytics {
+    color: #999;
+    font-size: 1rem;
+  }
+  
+  @media (max-width: 768px) {
+    .analytics-card {
+      padding: 2rem;
+      max-width: 90%;
+    }
+  
+    .analytics-header {
+      font-size: 1.6rem;
+    }
+  
+    .analytics-details h4 {
+      font-size: 1.3rem;
+    }
+  
+    .insight-item {
+      font-size: 0.9rem;
+    }
+  
+    .suggestions-text {
+      font-size: 0.9rem;
+    }
+  }
+  

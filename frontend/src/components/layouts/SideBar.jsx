@@ -66,13 +66,14 @@ const SideBar = () => {
           position: 'fixed',
           top: '0',
           bottom: '0',
-          left: showSidebar ? '0' : '-220px',
-          width: '200px',
+          left: showSidebar ? '0' : '-250px', // Adjust width of the sidebar to 250px
+          width: '250px', // Adjust width for a longer sidebar
           background: '#01490A',
           color: 'white',
           padding: '1rem',
           transition: 'left 0.3s ease',
           boxShadow: '2px 0px 10px rgba(32, 181, 126, 0.2)',
+          height: '100vh', // Make sidebar full height of the screen
         }}
       >
         <h3 style={{ textAlign: 'center', marginBottom: '40px' }}>Profile Menu</h3>
@@ -154,7 +155,7 @@ const SideBar = () => {
         style={{
           position: 'fixed',
           top: '50%',
-          left: showSidebar ? '200px' : '0',
+          left: showSidebar ? '250px' : '0', // Adjust position for new sidebar width
           backgroundColor: '#01490A',
           color: 'white',
           padding: '18px',
@@ -173,9 +174,9 @@ const SideBar = () => {
         style={{
           flex: 1,
           padding: '2rem',
-          marginLeft: showSidebar ? '400px' : '0',
+          marginLeft: showSidebar ? '250px' : '0', // Adjust for new sidebar width
           transition: 'margin-left 0.3s ease',
-          paddingBottom: '60px',
+          paddingBottom: '30px',
         }}
       >
         {renderComponent()}
