@@ -3,6 +3,7 @@ import Footer from "../components/layouts/Footer";
 import NavigationBar from "../components/layouts/NavigationBar";
 import axios from 'axios';
 import {jwtDecode} from "jwt-decode"; // Correct import
+import LoginPageStyle from '../styles/LoginPageStyle.css'; 
 
 export default function SignInPage() {
   const [formData, setFormData] = useState({ email: "", password: "" });
@@ -47,46 +48,42 @@ export default function SignInPage() {
   return (
     <div>
       <NavigationBar />
-      <h1 style={{ textAlign: "center", padding: "1rem" }}>Login Page</h1>
-      <h2 style={{ textAlign: "center", padding: "1rem" }}>Welcome Back!</h2>
-      <form onSubmit={handleSubmit} style={{ maxWidth: "400px", margin: "0 auto", padding: "1rem" }}>
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-          style={{ width: "100%", padding: "0.5rem", marginBottom: "1rem" }}
-        />
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={formData.password}
-          onChange={handleChange}
-          required
-          style={{ width: "100%", padding: "0.5rem", marginBottom: "1rem" }}
-        />
-        <button type="submit" style={{ padding: "0.5rem 2rem", backgroundColor: "green", color: "white", border: "none" }}>
-          Connect
-        </button>
-        <div style={{ marginTop: "1rem" }}>
-          <button
-            type="button"
-            onClick={handleSignUp}
-            style={{
-              padding: "0.5rem 2rem",
-              backgroundColor: "blue",
-              color: "white",
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
-            Sign Up
-          </button>
-        </div>
-      </form>
+      <div className="login-card">
+  <h1 className="login-header">Login</h1>
+  <h2 className="login-subheader">Welcome Back!</h2>
+  <form onSubmit={handleSubmit} className="login-form">
+    <input
+      type="email"
+      name="email"
+      placeholder="Enter your email"
+      value={formData.email}
+      onChange={handleChange}
+      required
+      className="input-field"
+    />
+    <input
+      type="password"
+      name="password"
+      placeholder="Enter your password"
+      value={formData.password}
+      onChange={handleChange}
+      required
+      className="input-field"
+    />
+    <button type="submit" className="btn-submitL">Connect</button>
+  </form>
+
+  <div className="signup-link">
+    <button
+      type="button"
+      onClick={handleSignUp}
+      className="btn-signup"
+    >
+      Create an Account
+    </button>
+  </div>
+</div>
+
       <Footer />
     </div>
   );

@@ -1,0 +1,106 @@
+
+  .balance-card {
+    background-color: #e6faf0;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease;
+  }
+  
+  .balance-card:hover {
+    transform: translateY(-8px); /* More pronounced hover effect */
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+  }
+  
+ 
+  .balance-display {
+    margin-bottom: 2rem;
+  }
+  
+  .current-balance {
+    font-size: 1.4rem;
+    color: #333;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  
+  .current-balance span {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #4CAF50;
+  }
+  
+  .input-container {
+    display: flex;
+    flex-direction: column; /* Stack the elements vertically */
+    align-items: center;
+    margin-top: 1rem;
+  }
+  
+  .balance-input {
+    padding: 0.75rem;
+    font-size: 1.1rem;
+    width: 100%;
+    max-width: 300px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+    margin-bottom: 1rem; /* Add space between input and button */
+    transition: all 0.3s ease;
+  }
+  
+  .balance-input:focus {
+    border-color: #4CAF50;
+    box-shadow: 0 0 8px rgba(76, 175, 80, 0.6);
+  }
+  
+  .update-button {
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+  
+  .update-button:hover {
+    background-color: #45a049;
+    transform: translateY(-4px);
+  }
+  
+  .update-button:active {
+    background-color: #388e3c;
+    transform: translateY(1px);
+  }
+  
+  .update-button svg {
+    font-size: 1.3rem; /* Adjust the size of the icon */
+  }
+  
+  @media (max-width: 768px) {
+    .balance-card {
+      padding: 2rem;
+      max-width: 90%;
+    }
+    
+    .heading {
+      font-size: 1.6rem;
+    }
+    
+    .balance-input {
+      font-size: 1rem;
+    }
+  
+    .update-button {
+      font-size: 1rem;
+    }
+  }
+  

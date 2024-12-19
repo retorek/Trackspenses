@@ -1,0 +1,77 @@
+
+  
+  .card-body {
+    background-color: #e6faf0;
+    border-radius: 10px;
+  }
+  
+  h2 {
+    font-family: "Inter", sans-serif;
+    color: #01490a;
+    font-size: 32px;
+    margin-bottom: 30px;
+  }
+  
+  label {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+  }
+  
+  .form-control {
+    font-size: 16px;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #ddd;
+  }
+  
+  .form-control:focus {
+    border-color: #01490a;
+    box-shadow: 0 0 5px rgba(0, 73, 11, 0.5);
+  }
+  
+  .btn-submit {
+    background-color: #01490a;
+    color: white;
+    font-size: 20px;
+    padding: 12px 30px;
+    border-radius: 18px;
+    border: none;
+    transition: background-color 0.3s, transform 0.3s;
+    font-weight: bold;
+
+  }
+  
+  .btn-submit:hover {
+    background-color: #026c15;
+    transform: translateY(-2px);
+  }
+  
+  .btn-edit {
+    background-color: #52a4fc;
+    color: white;
+    font-size: 20px;
+    padding: 12px 30px;
+    border-radius: 18px;
+    border: none;
+    transition: background-color 0.3s, transform 0.3s;
+    font-weight: bold;
+  }
+  
+  .btn-edit:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+  }
+  
+  .text-center {
+    font-size: 36px;
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    margin-top: 40px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  

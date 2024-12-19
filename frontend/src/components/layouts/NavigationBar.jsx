@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import logo from "../../assets/logo.jpeg";
 import { Link } from "react-router-dom";
 import { Nav } from "react-bootstrap";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser } from "@fortawesome/free-solid-svg-icons";
 
 export default function NavigationBar() {
   const logoStyle = {
@@ -17,6 +19,11 @@ export default function NavigationBar() {
     color: "white",
     fontSize: "24px",
     fontFamily: "Inter",
+    transition: "color 0.3s",
+  };
+
+  const anchorHoverStyle = {
+    color: "#97d069", 
   };
 
   const buttonStyle = {
@@ -25,7 +32,21 @@ export default function NavigationBar() {
     borderRadius: "7px",
     border: "none",
     color: "#01490A",
+    backgroundColor: "white",
+    cursor: "pointer",
+    transition: "background-color 0.3s, color 0.3s",
   };
+
+  const buttonHoverStyle = {
+    ...buttonStyle,
+    backgroundColor: "#01490A",
+    color: "white",
+  };
+
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleMouseEnter = () => setIsHovered(true);
+  const handleMouseLeave = () => setIsHovered(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -72,22 +93,32 @@ export default function NavigationBar() {
         <img src={logo} alt="trackspenses Logo" style={logoStyle} />
       </div>
       <Nav style={linksStyle}>
-        <Nav.Link style={seperationStyle}>
-          <Link style={anchorStyle} to="/">Home</Link>
-        </Nav.Link>
-        <Nav.Link style={seperationStyle}>
-          <Link style={anchorStyle} to="/aboutus">About Us</Link>
-        </Nav.Link>
-        <Nav.Link style={seperationStyle}>
-          <Link style={anchorStyle} to="/contactus">Contact Us</Link>
-        </Nav.Link>
-        <Nav.Link style={seperationStyle}>
-          <Link style={anchorStyle} to="/profilemenupage">Profile Menu</Link>
-        </Nav.Link>
+        {[
+          { to: "/", label: "Home" },
+          { to: "/aboutus", label: "About Us" },
+          { to: "/contactus", label: "Contact Us" },
+          { to: "/profilemenupage", label: "Profile Menu" },
+        ].map(({ to, label }, index) => (
+          <Nav.Link key={index} style={seperationStyle}>
+            <Link
+              to={to}
+              style={anchorStyle}
+              onMouseEnter={(e) => (e.target.style.color = anchorHoverStyle.color)}
+              onMouseLeave={(e) => (e.target.style.color = anchorStyle.color)}
+            >
+              {label}
+            </Link>
+          </Nav.Link>
+        ))}
         <Nav.Link>
           <Link to="/signin">
-            <button style={buttonStyle}>
-              <b>Login</b>
+            <button
+              style={isHovered ? buttonHoverStyle : buttonStyle}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+            >
+              <FontAwesomeIcon icon={faUser} style={{ marginRight: "5px" }} />
+              <b>Log In</b>
             </button>
           </Link>
         </Nav.Link>

@@ -4,6 +4,7 @@ import Footer from "../components/layouts/Footer";
 import NavigationBar from "../components/layouts/NavigationBar";
 import {jwtDecode} from "jwt-decode"; // Correct import
 import axios from "axios";
+import SignUpStyle from '../styles/SignUpStyle.css';
 
 export default function SignUpPage() {
   const [formData, setFormData] = useState({
@@ -71,14 +72,62 @@ export default function SignUpPage() {
   return (
     <div>
       <NavigationBar />
-      <form onSubmit={handleSubmit}>
-        <input type="text" name="name" placeholder="name" value={formData.name} onChange={handleChange} required />
-        <input type="email" name="email" placeholder="Email" value={formData.email} onChange={handleChange} required />
-        <input type="password" name="password" placeholder="Password" value={formData.password} onChange={handleChange} required />
-        <input type="password" name="confirmPassword" placeholder="Confirm Password" value={formData.confirmPassword} onChange={handleChange} required />
-        <button type="submit">Sign Up</button>
-        <button type="button" onClick={handleBackToLogin}>Back to Login</button>
-      </form>
+      <div className="signup-card">
+  <h1 className="header">Sign Up</h1>
+  <h2 className="subheader">Happy to Get you on Board!</h2>
+  <form onSubmit={handleSubmit}>
+    <input
+      type="text"
+      name="name"
+      placeholder="Name"
+      value={formData.name}
+      onChange={handleChange}
+      required
+      className="input-field"
+    />
+    <input
+      type="email"
+      name="email"
+      placeholder="Email"
+      value={formData.email}
+      onChange={handleChange}
+      required
+      className="input-field"
+    />
+    <input
+      type="password"
+      name="password"
+      placeholder="Password"
+      value={formData.password}
+      onChange={handleChange}
+      required
+      className="input-field"
+    />
+    <input
+      type="password"
+      name="confirmPassword"
+      placeholder="Confirm Password"
+      value={formData.confirmPassword}
+      onChange={handleChange}
+      required
+      className="input-field"
+    />
+    <button type="submit" className="btn-submitS">
+      Sign Up
+    </button>
+  </form>
+
+  <div className="signup-link">
+    <button
+      type="button"
+      onClick={handleBackToLogin}
+      className="btn-signup"
+    >
+      Back to Login
+    </button>
+  </div>
+</div>
+
       <Footer />
     </div>
   );

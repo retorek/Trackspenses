@@ -1,0 +1,326 @@
+.profile-content {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 40px;
+  margin-right: 20px; 
+  margin-bottom: 30px; 
+  gap: 20px;  
+  transition: transform 0.3s ease; 
+}
+
+.profile-content:hover {
+  transform: translateY(-8px); /* Slight lift effect on hover */
+}
+
+.profile-details {
+  flex: 1;
+  padding: 25px;
+  background-color: #e6faf0;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  margin-left: 20px;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+}
+
+.profile-details:hover {
+  transform: translateY(-8px); /* Lift effect on hover */
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15); 
+}
+
+.welcome-header {
+  display: flex;
+  justify-content: center; 
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.welcome-header h1 {
+  color: #333;
+  font-size: 2rem;
+  margin-left: 10px;
+  font-weight: 600;
+  transition: color 0.3s ease; 
+}
+
+.welcome-header h1:hover {
+  color: #4CAF50; 
+}
+
+.balance-info {
+  background-color: #4CAF50;
+  color: white;
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease; /* Add motion */
+}
+
+
+
+.balance-info h3 {
+  margin-left: 10px;
+  font-size: 1.5rem;
+}
+
+.expenses-list {
+  margin-top: 20px;
+  text-align: left; 
+}
+
+.expense-item {
+  padding: 10px;
+  margin-bottom: 15px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+}
+
+.expense-item:hover {
+  transform: translateY(-4px); /* Slight lift effect */
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15); 
+}
+
+.expense-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.expense-info span {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.delete-expense {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  color: #e74c3c;
+  transition: color 0.3s ease; 
+}
+
+.delete-expense:hover {
+  color: #c0392b;
+}
+
+.profile-details ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.custom-button {
+  background-color: #28a745; 
+  color: white; 
+  border: none; 
+  padding: 10px 20px; 
+  border-radius: 5px; 
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease; 
+  margin: 10px 0; 
+  text-align: center; 
+}
+
+.custom-button:active {
+  background-color: #218838;
+  transform: scale(0.95); 
+}
+
+.custom-button:hover {
+  background-color: #34c759; 
+}
+
+@media (max-width: 768px) {
+  .profile-content {
+    flex-direction: column;
+    margin-right: 0; 
+    margin-bottom: 0; 
+  }
+
+  .profile-details {
+    margin-left: 0;
+    margin-top: 20px;
+  }
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #dff6e2, #d9e4f5);
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+.profile-card {
+  text-align: center;
+  padding: 2rem;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #ffffff, #e4e9f2);
+  box-shadow: 6px 6px 12px #c6cfda, -6px -6px 12px #ffffff;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.profile-card:hover {
+  transform: scale(1.03);
+  box-shadow: 10px 10px 20px #c6cfda, -10px -10px 20px #ffffff;
+}
+
+.balance {
+  color: #3a7f1c;
+  font-size: 2rem;
+  font-weight: bold;
+  margin-top: 1rem;
+  animation: bounceIn 1s;
+}
+
+.card {
+  padding: 2rem;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #e4e9f2, #ffffff);
+  box-shadow: 6px 6px 12px #c6cfda, -6px -6px 12px #ffffff;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+  transform: scale(1.02);
+  box-shadow: 0px 0px 10px rgba(96, 149, 124, 0.5);
+}
+
+.input-field,
+.input-textarea {
+  width: 100%;
+  padding: 1rem;
+  margin: 0.75rem 0;
+  border: none;
+  border-radius: 10px;
+  background: #f1f5fb;
+  box-shadow: inset 3px 3px 6px #d1d9e6, inset -3px -3px 6px #ffffff;
+  font-size: 1rem;
+  transition: box-shadow 0.3s;
+}
+
+.input-field:focus,
+.input-textarea:focus {
+  outline: none;
+  box-shadow: 0px 0px 10px rgba(96, 149, 124, 0.5);
+}
+
+.input-textarea {
+  resize: none;
+}
+
+.btn {
+  padding: 0.75rem 2rem;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.btn-green {
+  background: linear-gradient(145deg, #3fc788, #268348);
+  color: white;
+  box-shadow: 4px 4px 8px rgba(52, 211, 153, 0.4), -4px -4px 8px rgba(22, 163, 74, 0.4);
+}
+
+
+
+
+.expense-list {
+  list-style: none;
+  padding: 0;
+}
+
+.expense-item {
+  padding: 1rem;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #e4e9f2, #ffffff);
+  box-shadow: 4px 4px 8px #c6cfda, -4px -4px 8px #ffffff;
+  margin-bottom: 1rem;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.expense-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 8px 8px 16px #c6cfda, -8px -8px 16px #ffffff;
+}
+
+
+.edit-profile-btn {
+position: absolute;
+top: 150px;
+left: 20px;
+background-color: #176f1a;
+color: white;
+border: none;
+padding: 10px 20px;
+font-size: 16px;
+cursor: pointer;
+border-radius: 20px;
+font-weight: bold;
+}
+
+.edit-profile-btn:hover {
+transform: scale(1.05);
+box-shadow: 0px 0px 10px rgba(1, 115, 73, 0.7);
+}
+
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounceIn {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .card,
+  .profile-card {
+    padding: 1rem;
+  }
+
+ 
+}
+

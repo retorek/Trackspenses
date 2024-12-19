@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
+import '../../styles/AddExpenseStyle.css'; 
+import { FaPlusCircle } from 'react-icons/fa';
 
 const AddExpense = () => {
   const [newExpense, setNewExpense] = useState({
@@ -50,55 +52,53 @@ const AddExpense = () => {
   };
 
   return (
-    <div style={{ marginTop: '2rem' }}>
-      <h3>Add Expense</h3>
-      <form onSubmit={handleAddExpense}>
-        <input
-          type="text"
-          name="category"
-          value={newExpense.category}
-          onChange={handleExpenseChange}
-          placeholder="Category"
-          required
-          style={{ padding: '0.5rem', marginBottom: '1rem', width: '200px' }}
-        />
-        <input
-          type="date"
-          name="date"
-          value={newExpense.date}
-          onChange={handleExpenseChange}
-          required
-          style={{ padding: '0.5rem', marginBottom: '1rem', width: '200px' }}
-        />
-        <br />
-        <input
-          type="number"
-          name="amount"
-          value={newExpense.amount}
-          onChange={handleExpenseChange}
-          placeholder="Amount"
-          required
-          style={{ padding: '0.5rem', marginBottom: '1rem', width: '200px' }}
-        />
-        <br />
-        <textarea
-          name="description"
-          value={newExpense.description}
-          onChange={handleExpenseChange}
-          placeholder="Description"
-          style={{ padding: '0.5rem', marginBottom: '1rem', width: '200px', height: '80px' }}
-        ></textarea>
-        <br />
-        <button
-          type="submit"
-          style={{
-            padding: '0.5rem 1rem',
-            backgroundColor: 'blue',
-            color: 'white',
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
+    <div className="add-card">
+      <h3 className="header">Add Expense</h3>
+      <form onSubmit={handleAddExpense} className="form">
+        <div className="inputGroup">
+          <input
+            type="text"
+            name="category"
+            value={newExpense.category}
+            onChange={handleExpenseChange}
+            placeholder="Category"
+            required
+            className="input"
+          />
+          <input
+            type="date"
+            name="date"
+            value={newExpense.date}
+            onChange={handleExpenseChange}
+            required
+            className="input"
+          />
+        </div>
+
+        <div className="inputGroup">
+          <input
+            type="number"
+            name="amount"
+            value={newExpense.amount}
+            onChange={handleExpenseChange}
+            placeholder="Amount"
+            required
+            className="input"
+          />
+        </div>
+
+        <div className="inputGroup">
+          <textarea
+            name="description"
+            value={newExpense.description}
+            onChange={handleExpenseChange}
+            placeholder="Description"
+            className="textarea"
+          ></textarea>
+        </div>
+
+        <button type="submit" className="update-button1">  
+          <FaPlusCircle style={{ marginRight: '8px', fontSize: '20px' }} />
           Add Expense
         </button>
       </form>

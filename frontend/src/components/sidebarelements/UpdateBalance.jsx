@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
+import '../../styles/UpdateBalanceStyle.css'; 
+import { FaArrowCircleUp } from 'react-icons/fa'; 
 
 const UpdateBalance = () => {
   const [balance, setBalance] = useState(0);
@@ -24,27 +26,28 @@ const UpdateBalance = () => {
   };
 
   return (
-    <div style={{ marginTop: '1rem' }}>
-      <h3>Update Balance</h3>
-      <input
-        type="number"
-        value={balanceUpdate}
-        onChange={(e) => setBalanceUpdate(e.target.value)}
-        placeholder="Enter amount (+ or -)"
-        style={{ padding: '0.5rem', marginRight: '1rem' }}
-      />
-      <button
-        onClick={handleBalanceUpdate}
-        style={{
-          padding: '0.5rem 1rem',
-          backgroundColor: 'green',
-          color: 'white',
-          border: 'none',
-          cursor: 'pointer',
-        }}
-      >
-        Update Balance
-      </button>
+    <div className="update-balance-container">
+      <div className="balance-card">
+        <h3 className="header">Update Balance</h3>
+        <div className="balance-display">
+          <p className="current-balance">Current Balance: <span>{balance}</span></p>
+        </div>
+        <div className="input-container">
+          <input
+            type="number"
+            value={balanceUpdate}
+            onChange={(e) => setBalanceUpdate(e.target.value)}
+            placeholder="Enter amount (+ or -)"
+            className="balance-input"
+          />
+          <button
+            onClick={handleBalanceUpdate}
+            className="update-button"
+          >
+            <FaArrowCircleUp /> Update Balance
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

@@ -2,21 +2,31 @@ import React, { useState } from "react";
 import NavigationBar from "../components/layouts/NavigationBar";
 import Footer from "../components/layouts/Footer";
 import axios from 'axios';
+import ContactUsStyle from "../styles/ContactUsStyle.css"; 
 
 export default function ContactUsPage() {
   const [formData, setFormData] = useState({
     subject: "",
     message: "",
-    file: "",
   });
+
+  const [fileName, setFileName] = useState("");  // State to store file name
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
 
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFileName(file.name);  // Update the file name state
+    }
+  };
+
   const handleClear = () => {
     setFormData({ subject: "", message: "" });
+    setFileName("");
   };
 
   const handleSubmit = async (e) => {
@@ -43,127 +53,53 @@ export default function ContactUsPage() {
   
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        minHeight: "100vh", // Fill the entire viewport height
-      }}
-    >
+    <div className="contact-container">
       <NavigationBar />
-      <div
-        style={{
-          flex: 1, // Makes the content fill available space
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "2rem",
-          backgroundColor: "#f9f9f9",
-        }}
-      >
-        <h1 style={{ color: "#005900", marginBottom: "2rem" }}>Get in Touch</h1>
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            width: "100%",
-            maxWidth: "500px",
-            backgroundColor: "#d3e9d7",
-            padding: "2rem",
-            borderRadius: "8px",
-            boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
-          }}
-        >
-          <label style={{ display: "block", marginBottom: "0.5rem", color: "#005900" }}>
-            Subject
-          </label>
-          <input
-            type="text"
+      <div className="contact-form-container">
+        <h1 className="contact-header">Get in Touch</h1>
+        <form onSubmit={handleSubmit} className="contact-form">
+          <label className="contact-label">Subject</label>
+          <input 
+            type="text" 
             name="subject"
             value={formData.subject}
             onChange={handleChange}
             placeholder="Subject"
             required
-            style={{
-              width: "100%",
-              padding: "0.8rem",
-              marginBottom: "1rem",
-              border: "1px solid #ccc",
-              borderRadius: "4px",
-            }}
+            className="input-field"
           />
-          <label style={{ display: "block", marginBottom: "0.5rem", color: "#005900" }}>
-            Message
-          </label>
+          <label className="contact-label">Message</label>
           <textarea
             name="message"
             value={formData.message}
             onChange={handleChange}
             placeholder="Your message"
             required
-            style={{
-              width: "100%",
-              height: "150px",
-              padding: "0.8rem",
-              marginBottom: "1rem",
-              border: "1px solid #ccc",
-              borderRadius: "4px",
-              resize: "none",
-            }}
+            className="input-textarea"
           />
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              marginBottom: "1rem",
-            }}
-          >
-            <label
-              htmlFor="file"
-              style={{
-                padding: "0.5rem 1rem",
-                backgroundColor: "#d3e9d7",
-                color: "#005900",
-                border: "1px solid #005900",
-                borderRadius: "4px",
-                cursor: "pointer",
-                marginRight: "1rem",
-              }}
-            >
-              Attach File <span style={{ marginLeft: "0.5rem" }}>📎</span>
+          <div className="file-input-container">
+            <label htmlFor="file" className="file-label">
+              Attach File <span className="attachment-icon">📎</span>
             </label>
             <input
               id="file"
               type="file"
-              style={{ display: "none" }}
+              className="file-input"
+              onChange={handleFileChange}
             />
+
+            {fileName && <p className="file-name">Selected File: {fileName}</p>}
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
+          
+          <div className="form-buttons">
             <button
               type="button"
               onClick={handleClear}
-              style={{
-                padding: "0.5rem 2rem",
-                backgroundColor: "#f4f4f4",
-                border: "1px solid #005900",
-                color: "#005900",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
+              className="clear-btn"
             >
               Clear
             </button>
-            <button
-              type="submit"
-              style={{
-                padding: "0.5rem 2rem",
-                backgroundColor: "#005900",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
-            >
+            <button type="submit" className="submit-btn">
               Send
             </button>
           </div>

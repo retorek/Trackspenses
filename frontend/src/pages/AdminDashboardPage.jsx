@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import NavigationBar from '../components/layouts/NavigationBar';
 import Footer from '../components/layouts/Footer';
+import '../styles/AdminStyle.css'; 
 
 const AdminDashboardPage = () => {
   const [users, setUsers] = useState([]);
@@ -11,7 +12,6 @@ const AdminDashboardPage = () => {
   const [responseMessage, setResponseMessage] = useState('');
   const navigate = useNavigate();
 
-  // Fetch all users and requests
   useEffect(() => {
     const fetchAdminData = async () => {
       const token = localStorage.getItem('authToken');
@@ -34,7 +34,6 @@ const AdminDashboardPage = () => {
     fetchAdminData();
   }, []);
 
-  // Handle changing the role of a user to admin
   const handleChangeToAdmin = async (userId) => {
     const token = localStorage.getItem('authToken');
     try {
@@ -57,12 +56,10 @@ const AdminDashboardPage = () => {
     }
   };
 
-  // View details of a specific user
   const handleViewUserDetails = (userId) => {
     setSelectedUser(users.find((user) => user._id === userId));
   };
 
-  // Handle responding to a request
   const handleRespondToRequest = async (requestId) => {
     const token = localStorage.getItem('authToken');
     try {
@@ -88,30 +85,33 @@ const AdminDashboardPage = () => {
   return (
     <div>
       <NavigationBar />
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
+      <div className="dashboard-container">
         <h1>Admin Dashboard</h1>
 
-        {/* Users List */}
-        <h3>Users</h3>
-        <ul>
-          {users.map((user) => (
-            <li key={user._id}>
-              {user.name} - {user.role}
-              <button onClick={() => handleViewUserDetails(user._id)}>
-                View Details
-              </button>
-              {user.role !== 'admin' && (
-                <button onClick={() => handleChangeToAdmin(user._id)}>
-                  Make Admin
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="dashboard-section">
+          <h3>Users</h3>
+          <div className="user-cards">
+            {users.map((user) => (
+              <div className="user-card" key={user._id}>
+                <h4>{user.name}</h4>
+                <p>Role: {user.role}</p>
+                <div className="user-actions">
+                  <button onClick={() => handleViewUserDetails(user._id)}>
+                    View Details
+                  </button>
+                  {user.role !== 'admin' && (
+                    <button onClick={() => handleChangeToAdmin(user._id)}>
+                      Make Admin
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
 
-        {/* User Details */}
         {selectedUser && (
-          <div>
+          <div className="selected-user">
             <h3>User Details</h3>
             <p>Name: {selectedUser.name}</p>
             <p>Email: {selectedUser.email}</p>
@@ -127,23 +127,25 @@ const AdminDashboardPage = () => {
           </div>
         )}
 
-        {/* Requests List */}
-        <h3>User Requests</h3>
-        <ul>
-          {requests.map((request) => (
-            <li key={request._id}>
-              <strong>{request.title}</strong> - {request.description}
-              <textarea
-                placeholder="Respond to request"
-                value={responseMessage}
-                onChange={(e) => setResponseMessage(e.target.value)}
-              />
-              <button onClick={() => handleRespondToRequest(request._id)}>
-                Respond
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="dashboard-section">
+          <h3>User Requests</h3>
+          <div className="request-cards">
+            {requests.map((request) => (
+              <div className="request-card" key={request._id}>
+                <h4>{request.title}</h4>
+                <p>{request.description}</p>
+                <textarea
+                  placeholder="Respond to request"
+                  value={responseMessage}
+                  onChange={(e) => setResponseMessage(e.target.value)}
+                />
+                <button onClick={() => handleRespondToRequest(request._id)}>
+                  Respond
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
       <Footer />
     </div>
