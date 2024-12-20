@@ -118,10 +118,11 @@ const AdminDashboardPage = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.data.message === "User found") {
-        setSelectedUser(response.data.user);
-      } else {
-        alert(response.data.message);
+        setSelectedUser(response.data.User);
       }
+        alert(response.data.message);
+      
+      console.log(JSON.stringify(response.data));
     } catch (error) {
       console.error('Error retrieving user details:', error);
       alert('Error on finding the user.');
@@ -218,7 +219,7 @@ const AdminDashboardPage = () => {
             <p>Balance: ${selectedUser.balance}</p>
             <h4>Expenses:</h4>
             <ul>
-              {selectedUser.expenses.map((expense) => (
+              {selectedUser.expenses && Object.entries(selectedUser.expenses).map((expense) => (
                 <li key={expense._id}>
                   {expense.category} - ${expense.amount}
                 </li>
@@ -234,6 +235,8 @@ const AdminDashboardPage = () => {
               <div className="request-card" key={request._id}>
                 <h4>{request.title}</h4>
                 <p>{request.description}</p>
+                <h3>Response:</h3>
+                <p>{request.response}</p>
                 <textarea
                   placeholder="Respond to request"
                   value={responseMessage}

@@ -187,6 +187,7 @@ const ProfileMenuPage = () => {
             <li key={request._id} className="reqs-card">
               <h4 className="reqs-card-title">{request.title}</h4>
               <p className="reqs-card-description">{request.description}</p>
+              <p>{request.response && `Response ${request.response}`}</p>
               {request.file && (
                 <button
                   className="reqs-file-button"
