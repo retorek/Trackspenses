@@ -6,7 +6,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ## User Management
 
-### 1. **POST http://localhost:8080/api/signup**
+### 1. **POST http://localhost:8081/api/signup**
 
 - **Description:**
   - Register a new user.
@@ -24,7 +24,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 2. **POST http://localhost:8080/api/login**
+### 2. **POST http://localhost:8081/api/login**
 
 - **Description:**
   - Authenticate a user and generate a token.
@@ -42,7 +42,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 3. **GET http://localhost:8080/api/users/me**
+### 3. **GET http://localhost:8081/api/users/me**
 
 - **Description:**
   - Return the authenticated user information.
@@ -58,7 +58,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 4. **PUT http://localhost:8080/api/users/me**
+### 4. **PUT http://localhost:8081/api/users/me**
 
 - **Description:**
   - Update the authenticated user information. User can update name, email, or password. He can update one of those informations or any combination between those informations.
@@ -80,7 +80,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 5. **DELETE http://localhost:8080/api/user**
+### 5. **DELETE http://localhost:8081/api/user**
 
 - **Description:**
   - Delete the authenticated user's account.
@@ -96,7 +96,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 6. **PUT http://localhost:8080/api/user/updateBalance**
+### 6. **PUT http://localhost:8081/api/user/updateBalance**
 
 - **Description:**
   - Update the authenticated user's balance.
@@ -114,7 +114,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 7. **POST http://localhost:8080/api/user/request**
+### 7. **POST http://localhost:8081/api/user/request**
 
 - **Description:**
   - Post a resquest to the admin of issues.
@@ -135,7 +135,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 8. **GET http://localhost:8080/api/user/request**
+### 8. **GET http://localhost:8081/api/user/request**
 
 - **Description:**
   - Get the user sent requests.
@@ -153,7 +153,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ## Expense Management
 
-### 9. **GET http://localhost:8080/api/expenses**
+### 9. **GET http://localhost:8081/api/expenses**
 
 - **Description:**
   - Retrieve expenses for the authenticated user. The query can be filtered by date.
@@ -172,7 +172,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 10. **POST http://localhost:8080/api/expenses**
+### 10. **POST http://localhost:8081/api/expenses**
 
 - **Description:**
   - Add a new expense for the authenticated user.
@@ -190,7 +190,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ---
 
-### 11. **DELETE http://localhost:8080/api/expenses**
+### 11. **DELETE http://localhost:8081/api/expenses**
 
 - **Description:**
   - Delete an expense for the authenticated user.
@@ -208,7 +208,7 @@ This document outlines the API endpoints for managing users and their associated
     - `expense`: The deleted expense object (if successful).
 --- 
 
-### 12. **GET http://localhost:8080/api/expenses/reports**
+### 12. **GET http://localhost:8081/api/expenses/reports**
 
 - **Description:**
   - Get monthly reports .
@@ -224,7 +224,7 @@ This document outlines the API endpoints for managing users and their associated
     - `reports`: An array of monthly reports (if successful).
 --- 
 
-### 13. **GET http://localhost:8080/api/expenses/analytics**
+### 13. **GET http://localhost:8081/api/expenses/analytics**
 
 - **Description:**
   - Returns 
@@ -250,7 +250,7 @@ This document outlines the API endpoints for managing users and their associated
 
 ## Admin Management
 
-### 14. **GET http://localhost:8080/api/admin/users**
+### 14. **GET http://localhost:8081/api/admin/users**
 
 - **Description:**
   - Retrieve all registered users.
@@ -264,7 +264,7 @@ This document outlines the API endpoints for managing users and their associated
     - `users`: An array of user objects.
 ---
 
-### 15. **GET http://localhost:8080/api/admin/users/:id**
+### 15. **GET http://localhost:8081/api/admin/users/:id**
 
 - **Description:**
   - Retrieve details of a specific user by their ID.
@@ -281,7 +281,7 @@ This document outlines the API endpoints for managing users and their associated
     - `user`: The retrieved user object (if found).
 ---
 
-### 16. **PUT http://localhost:8080/api/admin/users/add/:id**
+### 16. **PUT http://localhost:8081/api/admin/users/add/:id**
 
 - **Description:**
   - Change the role of a regular user to admin role.
@@ -298,7 +298,7 @@ This document outlines the API endpoints for managing users and their associated
     - `user`: The retrieved user object (if added to admin).
 ---
 
-### 17. **PUT http://localhost:8080/api/admin/users/remove/:id**
+### 17. **PUT http://localhost:8081/api/admin/users/remove/:id**
 
 - **Description:**
   - Change the role of a admin to user role.
@@ -314,7 +314,7 @@ This document outlines the API endpoints for managing users and their associated
     - `message`: `"User is not an admin"`, `"User role updateed"`, `"User not found"`, or `"Error on removing admin"`.
     - `user`: The retrieved user object (if added to admin).
 ---
-### 18. **GET http://localhost:8080/api/admin/requests**
+### 18. **GET http://localhost:8081/api/admin/requests**
 
 - **Description:**
   - Retrieve all requests sent by users (complaints, bugs, errors ...).
@@ -330,7 +330,7 @@ This document outlines the API endpoints for managing users and their associated
 ---
 
 
-### 19. **PUT http://localhost:8080/api/admin/users/:id**
+### 19. **PUT http://localhost:8081/api/admin/users/:id**
 
 - **Description:**
   - Respond to a request.

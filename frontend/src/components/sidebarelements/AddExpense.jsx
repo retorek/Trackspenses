@@ -3,16 +3,13 @@ import axios from "axios";
 import '../../styles/AddExpenseStyle.css'; 
 import { FaPlusCircle } from 'react-icons/fa';
 
-const AddExpense = () => {
+const AddExpense = ({ onDataChanged }) => {
   const [newExpense, setNewExpense] = useState({
     category: "",
     amount: "",
     description: "",
     date: "",
   });
-
-  const [expenses, setExpenses] = useState([]);
-  const [balance, setBalance] = useState(0);
 
   const handleExpenseChange = (e) => {
     const { name, value } = e.target;
@@ -27,7 +24,7 @@ const AddExpense = () => {
     const token = localStorage.getItem('authToken');
     try {
       const response = await axios.post(
-        `http://localhost:8080/api/expenses`,
+        `/api/expenses`,
         newExpense,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -35,16 +32,8 @@ const AddExpense = () => {
       alert(response.data.message);
       setNewExpense({ category: "", amount: "", description: "", date: "" });
 
-      // Refresh expenses and balance
-      const updatedUser = await axios.get(`http://localhost:8080/api/users/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setBalance(updatedUser.data.user.balance);
-
-      const updatedExpenses = await axios.get("http://localhost:8080/api/expenses", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setExpenses(updatedExpenses.data.expenses);
+      // Tell the profile page to reload the balance and expenses
+      onDataChanged?.();
     } catch (error) {
       console.error('Error adding expense:', error);
       alert('Could not add expense. Please try again.');

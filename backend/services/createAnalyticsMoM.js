@@ -2,8 +2,8 @@ const createAnalyticsMoM = (currentReport, previousReport) => {
     const insights = [];
 
     // Convert Mongoose Maps to JavaScript Maps
-    const currentCategories = new Map(currentReport.categories) || new Map();
-    const previousCategories = new Map(previousReport.categories) || new Map();
+    const currentCategories = new Map(currentReport.categories || []);
+    const previousCategories = new Map(previousReport.categories || []);
 
     // Combine all unique category names
     const allCategories = new Set([

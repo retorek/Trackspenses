@@ -29,4 +29,7 @@ const reportSchema = new mongoose.Schema({
     },
 }, { timestamps: true });
 
+// One report per user per month (also speeds up lookups)
+reportSchema.index({ userId: 1, month: 1 }, { unique: true });
+
 module.exports = mongoose.model('Report', reportSchema, 'Report');

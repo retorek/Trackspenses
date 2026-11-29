@@ -14,7 +14,7 @@ export default function SignUpPage() {
     confirmPassword: "",
   });
 
-  const url = "http://localhost:8080/api/signup"
+  const url = "/api/signup"
   const navigate = useNavigate(); 
 
   const handleChange = (e) => {
@@ -49,12 +49,12 @@ export default function SignUpPage() {
       })
       .then((response) => {
         console.log(response.data);
-        alert(response.data.msg); // Message from server response
+        alert(response.data.message); // Message from server response
         navigate("/SignIn");
       })
       .catch((error) => {
-        if (error.response && error.response.data && error.response.data.msg) {
-          alert(error.response.data.msg); // Message from backend
+        if (error.response && error.response.data && error.response.data.message) {
+          alert(error.response.data.message); // Message from backend
         } else if (error.response) {
           alert(`Server error: ${error.response.status}`);
         } else {

@@ -25,7 +25,7 @@ const UpdateInfo = () => {
     const token = localStorage.getItem('authToken');
     try {
       const response = await axios.put(
-        'http://localhost:8080/api/users/me',
+        '/api/users/me',
         updateInfo,
         { headers: { Authorization: `Bearer ${token}` } }
       );

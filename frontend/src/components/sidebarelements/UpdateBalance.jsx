@@ -3,21 +3,20 @@ import axios from "axios";
 import '../../styles/UpdateBalanceStyle.css'; 
 import { FaArrowCircleUp } from 'react-icons/fa'; 
 
-const UpdateBalance = () => {
-  const [balance, setBalance] = useState(0);
+const UpdateBalance = ({ onDataChanged }) => {
   const [balanceUpdate, setBalanceUpdate] = useState("");
 
   const handleBalanceUpdate = async () => {
     const token = localStorage.getItem('authToken');
     try {
       const response = await axios.put(
-        `http://localhost:8080/api/users/updateBalance`,
+        `/api/users/updateBalance`,
         { operation: parseFloat(balanceUpdate) },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       alert(response.data.message);
-      setBalance((prevBalance) => prevBalance + parseFloat(balanceUpdate));
+      onDataChanged?.(); // reload the balance shown on the profile page
       setBalanceUpdate("");
     } catch (error) {
       console.error('Error updating balance:', error);

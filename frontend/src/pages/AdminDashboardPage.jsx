@@ -22,7 +22,7 @@ const AdminDashboardPage = () => {
       }
 
       try {
-        const userResponse = await axios.get('http://localhost:8080/api/users/me', {
+        const userResponse = await axios.get('/api/users/me', {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -44,12 +44,12 @@ const AdminDashboardPage = () => {
     // Fetch admin data if user is an admin
     const fetchAdminData = async (token) => {
       try {
-        const usersResponse = await axios.get('http://localhost:8080/api/admin/users', {
+        const usersResponse = await axios.get('/api/admin/users', {
           headers: { Authorization: `Bearer ${token}` },
         });
         setUsers(usersResponse.data.users);
 
-        const requestsResponse = await axios.get('http://localhost:8080/api/admin/requests', {
+        const requestsResponse = await axios.get('/api/admin/requests', {
           headers: { Authorization: `Bearer ${token}` },
         });
         setRequests(requestsResponse.data.requests);
@@ -66,7 +66,7 @@ const AdminDashboardPage = () => {
     const token = localStorage.getItem('authToken');
     try {
       const response = await axios.put(
-        `http://localhost:8080/api/admin/users/add/${userId}`,
+        `/api/admin/users/add/${userId}`,
         {},
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -88,22 +88,19 @@ const AdminDashboardPage = () => {
     const token = localStorage.getItem('authToken');
     try {
       const response = await axios.put(
-        `http://localhost:8080/api/admin/users/remove/${userId}`,
+        `/api/admin/users/remove/${userId}`,
         {},
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      if (response.data.message === "User role updated") {
-        alert('User role updated to user.');
-        setUsers((prevUsers) =>
-          prevUsers.map((user) =>
-            user._id === userId ? { ...user, role: 'user' } : user
-          )
-        );
-      } else {
-        alert(response.data.message);
-      }
+      // The request succeeded (errors go to catch), so refresh the list
+      alert(response.data.message);
+      setUsers((prevUsers) =>
+        prevUsers.map((user) =>
+          user._id === userId ? { ...user, role: 'user' } : user
+        )
+      );
     } catch (error) {
       console.error('Error removing admin role:', error);
       alert('Error on removing admin.');
@@ -114,7 +111,7 @@ const AdminDashboardPage = () => {
   const handleViewUserDetails = async (userId) => {
     const token = localStorage.getItem('authToken');
     try {
-      const response = await axios.get(`http://localhost:8080/api/admin/users/${userId}`, {
+      const response = await axios.get(`/api/admin/users/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.data.message === "User found") {
@@ -133,7 +130,7 @@ const AdminDashboardPage = () => {
     const token = localStorage.getItem('authToken');
     try {
       const response = await axios.put(
-        `http://localhost:8080/api/admin/requests/${requestId}`,
+        `/api/admin/requests/${requestId}`,
         { adminResponse: responseMessage },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -158,7 +155,7 @@ const AdminDashboardPage = () => {
     const userId = pathSplit[0]
     const date = `${pathSplit[1]}-${pathSplit[2]}-${pathSplit[3].split('T')[0]}`
     
-    const urlToFile = `http://localhost:8080/uploads/${userId}/${date}/${filePath}`
+    const urlToFile = `${process.env.REACT_APP_API_URL || "http://localhost:8081"}/uploads/${userId}/${date}/${filePath}`
     return urlToFile;
   }
   
@@ -172,7 +169,7 @@ const AdminDashboardPage = () => {
     const pathSplit = filePath.split('-');
     const userId = pathSplit[0];
     const date = `${pathSplit[1]}-${pathSplit[2]}-${pathSplit[3].split('T')[0]}`;
-    const imageUrl = `http://localhost:8080/uploads/${userId}/${date}/${filePath}`;
+    const imageUrl = `${process.env.REACT_APP_API_URL || "http://localhost:8081"}/uploads/${userId}/${date}/${filePath}`;
   
     console.log("Opening Image URL:", imageUrl);
     window.open(imageUrl, "_blank"); // Opens the image in a new tab

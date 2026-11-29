@@ -1,47 +1,67 @@
 const Report = require("../models/Report");
+const Expense = require("../models/Expense");
 
 const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-const updateReportOnAdd = async (userId, amount, category, date) => {
-    const month = months[date.getMonth()];
-    const year = date.getFullYear();
+// Report key for a date, e.g. "January - 2025" (shared by the other report files)
+const getMonthKey = (date) => `${months[date.getMonth()]} - ${date.getFullYear()}`;
 
-    const monthKey = `${month} - ${year}`;
+// Rebuilds one monthly report from the saved expenses (the source of truth),
+// so totals can never drift and an empty month leaves no report behind.
+const rebuildReport = async (userId, date) => {
+    const monthKey = getMonthKey(date);
+    const expenses = await Expense.find({
+        userId: userId,
+        date: {
+            $gte: new Date(date.getFullYear(), date.getMonth(), 1),
+            $lt: new Date(date.getFullYear(), date.getMonth() + 1, 1),
+        },
+    });
 
-    try {
-        let report = await Report.findOne({ userId: userId, month: monthKey });
-
-        if (!report) {
-            report = new Report({
-                userId: userId,
-                month: monthKey,
-                totalSpent: 0,
-                categories: new Map(),
-            });
-        }
-
-        report.totalSpent += amount;
-
-        const currentCategoryAmount = report.categories.get(category)?.amount || 0;
-        report.categories.set(category, {
-            amount: currentCategoryAmount + amount,
-            percentage: 0, 
-        });
-
-        for (const [cat, data] of report.categories.entries()) {
-            data.percentage = (data.amount / report.totalSpent) * 100;
-            report.categories.set(cat, data);
-        }
-
-        await report.save();
-        console.log("Report updated successfully.");
-    } catch (error) {
-        console.error(`---Error--- ${error}`);
-        throw error;
+    if (expenses.length === 0) {
+        await Report.deleteOne({ userId: userId, month: monthKey });
+        return;
     }
+
+    let totalSpent = 0;
+    const amounts = new Map(); // category -> amount
+    for (const { category, amount } of expenses) {
+        totalSpent += amount;
+        amounts.set(category, (amounts.get(category) || 0) + amount);
+    }
+
+    const categories = new Map();
+    for (const [category, amount] of amounts) {
+        categories.set(category, { amount, percentage: (amount / totalSpent) * 100 });
+    }
+
+    // upsert: creates the report if it does not exist yet
+    await Report.updateOne(
+        { userId: userId, month: monthKey },
+        { $set: { totalSpent, categories } },
+        { upsert: true }
+    );
 };
 
-module.exports = { updateReportOnAdd };
+// Last pending update of each report. Updates of the same report run one after the other,
+// otherwise two simultaneous requests could overwrite each other.
+// (Enough for a single server process.)
+const queues = new Map();
+
+const updateReportOnAdd = (userId, date) => {
+    const key = `${userId}:${getMonthKey(date)}`;
+    const previous = queues.get(key) || Promise.resolve();
+    const next = previous
+        .catch(() => {}) // a failed update must not block the following ones
+        .then(() => rebuildReport(userId, date))
+        .finally(() => {
+            if (queues.get(key) === next) queues.delete(key);
+        });
+    queues.set(key, next);
+    return next;
+};
+
+module.exports = { updateReportOnAdd, getMonthKey };

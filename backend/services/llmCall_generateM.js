@@ -15,7 +15,7 @@ const genAI = new GoogleGenerativeAI(api_key);
 
 async function generateM(insights) {
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
+    const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || "gemini-1.5-flash-latest" });
     
     const prompt = `
         Based on the following spending insights for the current month, provide 2–3 concise and actionable suggestions for the user. 
@@ -36,6 +36,8 @@ async function generateM(insights) {
     return toMarkdown(text)
   } catch (error) {
     console.error("Error generating content:", error);
+    // Do not hide the failure: the controller decides what to answer
+    throw error;
   }
 }
 

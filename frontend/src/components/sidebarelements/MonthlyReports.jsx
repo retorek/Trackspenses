@@ -11,7 +11,7 @@ const MonthlyReports = () => {
     const fetchReports = async () => {
       const token = localStorage.getItem('authToken');
       try {
-        const response = await axios.get('http://localhost:8080/api/expenses/reports', {
+        const response = await axios.get('/api/expenses/reports', {
           headers: { Authorization: `Bearer ${token}` },
         });
 

@@ -44,7 +44,7 @@ function ChatbotInterface({ onClose }) {
 
     try {
 
-      const response = await axios.post("http://localhost:8080/api/chat", {
+      const response = await axios.post("/api/chat", {
 
         message: userInput,
 
@@ -66,7 +66,13 @@ function ChatbotInterface({ onClose }) {
 
         ...prevMessages,
 
-        { text: "Sorry, something went wrong.", isUser: false },
+        {
+          // The chatbot is only available to signed-in users (401 otherwise)
+          text: error.response?.status === 401
+            ? "Please sign in to use the chatbot."
+            : "Sorry, something went wrong.",
+          isUser: false,
+        },
 
       ]);
 

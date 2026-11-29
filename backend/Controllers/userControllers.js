@@ -2,38 +2,46 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Request = require("../models/Request")
-//const sendEmail = require("../api/email/sendEmail")
+const Expense = require("../models/Expense")
+const Report = require("../models/Report")
+
+// Compares emails ignoring upper/lower case, including accounts saved before
+// emails were stored in lowercase
+const anyCase = { locale: 'en', strength: 2 };
 
 const signUp = async (request, response) => {
-  const user = request.body;
+  // Only accept the fields we expect (prevents setting role/balance from the client)
+  const { email, password, name } = request.body;
   try {
-    const foundUser = await User.findOne({ email: user.email });
-    if (foundUser) {
-      response.status(400).json({ message: "user already exist" });
-    } else {
-        const salt = await bcrypt.genSalt(10);
-        user.password = await bcrypt.hash(user.password, salt)
-        const newUser = new User({...user, role:'user'});
-        console.log(`${newUser}`);
-        await newUser.save();
-        response
-            .status(200)
-            .json({ user: newUser, message: " user successfully added" });
-        //await sendEmail(user.email, "testing", "thank tou for testing")
+    if (typeof email !== "string" || typeof password !== "string" || typeof name !== "string"
+        || !email.includes("@") || password.length < 6 || !name.trim()) {
+      return response.status(400).json({ message: "Invalid email, name or password (min 6 characters)." });
     }
+    const foundUser = await User.findOne({ email: email.toLowerCase().trim() }).collation(anyCase);
+    if (foundUser) {
+      return response.status(400).json({ message: "user already exist" });
+    }
+    const salt = await bcrypt.genSalt(10);
+    const hashed = await bcrypt.hash(password, salt);
+    const newUser = new User({ email, name: name.trim(), password: hashed, role: 'user' });
+    await newUser.save();
+    // Never send the password hash back
+    const { password: _hidden, ...safeUser } = newUser.toObject();
+    response.status(200).json({ user: safeUser, message: " user successfully added" });
   } catch (error) {
     console.error(error);
     response.status(500).json({ message: "Error on adding user"});
   }
 };
 
-const dotenv = require("dotenv");
-dotenv.config();
-
 const logIn = async (req, res) =>{
     const {email, password} = req.body;
     try {
-        const user = await User.findOne({ email });
+        if (typeof email !== "string" || typeof password !== "string") {
+          return res.status(400).json({ message: 'Email and password are required' });
+        }
+        // The password field is hidden by default, so ask for it explicitly here
+        const user = await User.findOne({ email: email.toLowerCase().trim() }).collation(anyCase).select('+password');
         if (!user) {
           return res.status(404).json({ message: 'User not registered' });
         }
@@ -43,7 +51,7 @@ const logIn = async (req, res) =>{
           return res.status(401).json({ message: 'Wrong Password' });
         }
     
-        const token = jwt.sign({ id: user._id , role: user.role}, process.env.JWT_SECRET);
+        const token = jwt.sign({ id: user._id , role: user.role}, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }); // tokens expire
     
         res.json({
           message: 'Login successful',
@@ -78,28 +86,32 @@ const getInfo = async (req, res) => {
 
 const updateInfo = async (req, res) => {
   const id = req.user.id;
-  var {name, oldPassword, newPassword} = req.body;
+  const {name, oldPassword, newPassword} = req.body;
 
   try{
-    const user = await User.findById(id);
+    // Password is hidden by default; needed here to check the old password
+    const user = await User.findById(id).select('+password');
 
     if(!user){
       return res.status(404).json({message: "User not found."})
     }
     if(oldPassword && newPassword){
+      if(typeof newPassword !== "string" || newPassword.length < 6){
+        return res.status(400).json({ message: 'New password must have at least 6 characters.' });
+      }
       const isPasswordValid = await bcrypt.compare(oldPassword, user.password);
       if (!isPasswordValid) {
-        return res.status(406).json({ message: 'Wrong Password' });
-      }else {
-        const salt = await bcrypt.genSalt(10);
-        newPassword = await bcrypt.hash(newPassword, salt);
-        await User.findByIdAndUpdate(id, {$set: {password: newPassword}});
+        // 400 is what the frontend expects for "wrong old password"
+        return res.status(400).json({ message: 'Wrong Password' });
       }
+      const salt = await bcrypt.genSalt(10);
+      user.password = await bcrypt.hash(newPassword, salt);
     }
-    if(name){
-      console.log(name)
-      await User.findByIdAndUpdate(id, {$set: {name: name}})
+    if(typeof name === "string" && name.trim()){
+      user.name = name.trim();
     }
+    await user.save();
+    // Re-read without the password hash
     const newUser = await User.findById(id)
     return res.status(200).json({message: "User information updated", user: newUser})
   }catch(error){
@@ -113,9 +125,13 @@ const deleteUser = async (req, res) => {
     try{
         const user = await User.findByIdAndDelete(id)
         if(!user){
-            return res.status(400).json({"message": "User not found"})
+            return res.status(404).json({"message": "User not found"})
         }
-        return res.status(200).json({"message": "User deleted", "user": user})
+        // Remove the data that belonged to the user so nothing is left orphaned
+        await Expense.deleteMany({ userId: id });
+        await Report.deleteMany({ userId: id });
+        await Request.deleteMany({ userId: id });
+        return res.status(200).json({"message": "User deleted"})
     }catch(error){
         console.log(`Error: ${error}`)
         return res.status(500).json({"message": "Error on deleting user"})
@@ -124,21 +140,19 @@ const deleteUser = async (req, res) => {
 };
 
 const updateBalance = async(req, res) => {
-    var {operation} = req.body;
-    var userId = req.user.id;
+    const {operation} = req.body;
+    const userId = req.user.id;
     try{
-        var user = await User.findById(userId)
-        if(!user){
-            res.status(400).json({"message": "User not found"})
-        }else{
-            var balance = user.balance
-            console.log(user)
-            await User.updateOne(
-                {"_id": userId},
-                {$set: {balance: (balance + operation)}}
-            )
-            res.status(200).json({"message": "Balance updated"})
+        // Must be a real, finite number (a string would be concatenated to the balance)
+        if(typeof operation !== "number" || !Number.isFinite(operation)){
+            return res.status(400).json({"message": "Operation must be a valid number"})
         }
+        // $inc is atomic: no lost updates when two requests arrive together
+        const user = await User.findByIdAndUpdate(userId, {$inc: {balance: operation}})
+        if(!user){
+            return res.status(404).json({"message": "User not found"})
+        }
+        res.status(200).json({"message": "Balance updated"})
     }catch(error){
         console.log(error)
         res.status(500).json({"message": "Error on updating Balance."})
@@ -175,11 +189,7 @@ const getRequests = async (req, res) => {
 
   try{
     const requests = await Request.find({userId: userId})
-    if(requests && requests.length > 0){
-      return res.status(200).json({message: "Requests retrieved successfully.", requests: requests})
-    }else {
-      return res.status(404).json({message: "No requests found."})
-    }
+    return res.status(200).json({message: "Requests retrieved successfully.", requests: requests})
   }catch(error){
     console.log(`---Error--- ${error}`);
     res.status(500).json({message: "Error on retrieving requests."})

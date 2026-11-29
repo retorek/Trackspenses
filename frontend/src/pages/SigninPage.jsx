@@ -16,7 +16,7 @@ export default function SignInPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:8080/api/login', {
+      const response = await axios.post('/api/login', {
         email: formData.email,
         password: formData.password,
       });

@@ -13,7 +13,7 @@ const Analytics = () => {
     const fetchAnalytics = async () => {
       const token = localStorage.getItem('authToken');
       try {
-        const response = await axios.get('http://localhost:8080/api/expenses/analytics', {
+        const response = await axios.get('/api/expenses/analytics', {
           headers: { Authorization: `Bearer ${token}` },
         });
 

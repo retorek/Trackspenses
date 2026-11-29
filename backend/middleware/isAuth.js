@@ -12,6 +12,9 @@ const isAuth = async (req, res, next) => {
   } catch (error) {
     if (error.name === "TokenExpiredError") {
       res.status(401).json({ msg: "Token expired" });
+    } else if (error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
+      // Malformed / tampered token is a client problem, not a server error
+      res.status(401).json({ msg: "Invalid token" });
     } else {
       res.status(500).json({ msg: "Server error" });
     }

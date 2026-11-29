@@ -20,10 +20,9 @@ const getUserById = async (req, res) => {
     try{
         const user = await User.findById(id);
         if(!user){
-            res.status(400).json({"message": "User not found"})
-        }else{
-            res.status(200).json({"message": "User found", "User": user})
+            return res.status(404).json({"message": "User not found"})
         }
+        res.status(200).json({"message": "User found", "User": user})
     }catch(error){
         console.log(error)
         res.status(500).json({"message": "Error on finding user"})
@@ -35,16 +34,15 @@ const addAdmin = async (req, res) => {
     try{
         const user = await User.findById(userId)
         if(!user){
-            res.status(400).json({"message": "User not found"})
-        }else{
-            if(user.role === "admin"){
-                res.status(400).json({"message": "This user is already have admin privelage."})
-            }
-            await User.updateOne(
-                {"_id": userId}, 
-                {$set: {role: "admin"}})
-            res.status(200).json({"message": "Admin added succesfully", "user": user})
+            return res.status(404).json({"message": "User not found"})
         }
+        if(user.role === "admin"){
+            // return: otherwise a second response would be sent below
+            return res.status(400).json({"message": "This user already has admin privilege."})
+        }
+        user.role = "admin"
+        await user.save()
+        res.status(200).json({"message": "Admin added succesfully", "user": user})
     }catch(error){
         console.log(error)
         res.status(500).json({"message": "Error on adding admin."})
@@ -54,9 +52,6 @@ const addAdmin = async (req, res) => {
 const getRequests = async (req, res) => {
     try{
         const requests = await Request.find()
-        if(!requests){
-            return res.status(400).json({message: "No requests found."})
-        }
         return res.status(200).json({message: "Requests retrieved successfully.", requests: requests})
     }catch(error){
         console.log(`---Error--- ${error}`);
@@ -70,9 +65,10 @@ const respondToRequest = async(req, res) => {
     try{
         const request = await Request.findById(requestId);
         if(!request){
-            return res.status(400).json({message: "Request not found."})
+            return res.status(404).json({message: "Request not found."})
         }
-        const respondedRequest = await Request.findByIdAndUpdate(requestId, {$set: {response: adminResponse, status: 'in-progress'}})
+        // { new: true } returns the updated document instead of the old one
+        const respondedRequest = await Request.findByIdAndUpdate(requestId, {$set: {response: adminResponse, status: 'in-progress'}}, {new: true})
         return res.status(200).json({message: "Responded to request successfully.", request: respondedRequest})
     }catch(error){  
         console.log(`---Error--- ${error}`);
@@ -84,12 +80,16 @@ const removeAdmin = async(req, res) => {
     const id = req.params.id;
 
     try{
+        // An admin cannot remove their own role (could leave the app without admins)
+        if(id === req.user.id){
+            return res.status(400).json({message: "You cannot remove your own admin role."})
+        }
         const user = await User.findById(id)
         if(!user){
-            return res.status(400).json({message: "User not found."})
+            return res.status(404).json({message: "User not found."})
         }
         if(user.role !== "admin"){
-            return res.status(401).json({message: "User is not an admin"})
+            return res.status(400).json({message: "User is not an admin"})
         }
         await User.findByIdAndUpdate(id, {$set: {role: "user"}})
         return res.status(200).json({message: "User role updated."})

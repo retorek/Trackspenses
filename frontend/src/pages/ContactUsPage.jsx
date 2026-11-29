@@ -40,7 +40,7 @@ export default function ContactUsPage() {
     const token = localStorage.getItem('authToken');
     try {
       const response = await axios.post(
-        `http://localhost:8080/api/users/request`,
+        `/api/users/request`,
         temp,
         {
           headers: { Authorization: `Bearer ${token}` },

@@ -16,6 +16,9 @@ const ProfileMenuPage = () => {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  // Increased after every change, which makes the balance and expenses reload
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refreshData = () => setRefreshKey((key) => key + 1);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -29,7 +32,7 @@ const ProfileMenuPage = () => {
         }
 
         // Fetch user balance and data
-        const response = await axios.get("http://localhost:8080/api/users/me", {
+        const response = await axios.get("/api/users/me", {
           headers: { Authorization: `Bearer ${token}` },
         });
         console.log("User data response:", response.data); // Debug the user data response
@@ -37,7 +40,7 @@ const ProfileMenuPage = () => {
         setBalance(response.data.user.balance);
 
         // Fetch user expenses
-        const res = await axios.get("http://localhost:8080/api/expenses", {
+        const res = await axios.get("/api/expenses", {
           headers: { Authorization: `Bearer ${token}` },
         });
         console.log("Expenses response:", res.data); // Debug the expenses response
@@ -59,18 +62,18 @@ const ProfileMenuPage = () => {
     };
 
     fetchUserData();
-  }, [navigate]);
+  }, [navigate, refreshKey]);
 
   const handleDeleteExpense = async (expenseId) => {
     const token = localStorage.getItem('authToken');
     try {
-      const response = await axios.delete(`http://localhost:8080/api/expenses`, {
+      const response = await axios.delete(`/api/expenses`, {
         headers: { Authorization: `Bearer ${token}` },
         data: { id: expenseId },
       });
 
       alert(response.data.message);
-      setExpenses(expenses.filter((expense) => expense._id !== expenseId));
+      refreshData(); // updates both the list and the balance
     } catch (error) {
       console.error('Error deleting expense:', error);
       alert('Could not delete expense.');
@@ -94,7 +97,7 @@ const ProfileMenuPage = () => {
       }
 
       try {
-        const response = await axios.get("http://localhost:8080/api/users/request", {
+        const response = await axios.get("/api/users/request", {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -129,7 +132,7 @@ const ProfileMenuPage = () => {
     const pathSplit = filePath.split('-');
     const userId = pathSplit[0];
     const date = `${pathSplit[1]}-${pathSplit[2]}-${pathSplit[3].split('T')[0]}`;
-    const imageUrl = `http://localhost:8080/uploads/${userId}/${date}/${filePath}`;
+    const imageUrl = `${process.env.REACT_APP_API_URL || "http://localhost:8081"}/uploads/${userId}/${date}/${filePath}`;
   
     console.log("Opening Image URL:", imageUrl);
     window.open(imageUrl, "_blank"); // Opens the image in a new tab
@@ -141,7 +144,7 @@ const ProfileMenuPage = () => {
     <div className="profile-menu-page">
       <NavigationBar />
       <div className="profile-content">
-        <SideBar setActiveComponent={setActiveComponent} />
+        <SideBar setActiveComponent={setActiveComponent} onDataChanged={refreshData} />
         <div className="profile-details">
           <div className="welcome-header">
             <FaRegUser size={30} color="#4CAF50" />

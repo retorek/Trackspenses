@@ -6,7 +6,7 @@ import MonthlyReports from '../sidebarelements/MonthlyReports'; // Import Monthl
 import Analytics from '../sidebarelements/Analytics'; // Import Analytics
 import axios from 'axios';
 
-const SideBar = () => {
+const SideBar = ({ onDataChanged }) => {
   const [activeComponent, setActiveComponent] = useState('addExpense'); // Default to 'Add Expense'
   const [showSidebar, setShowSidebar] = useState(false); // State to control sidebar visibility
   const [showSettings, setShowSettings] = useState(false); // State to control settings dropdown visibility
@@ -29,7 +29,7 @@ const SideBar = () => {
   const handleDeleteAccount = async () => {
     const token = localStorage.getItem('authToken');
     try {
-      const response = await axios.delete('http://localhost:8080/api/users', {
+      const response = await axios.delete('/api/users', {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -46,9 +46,9 @@ const SideBar = () => {
   const renderComponent = () => {
     switch (activeComponent) {
       case 'addExpense':
-        return <AddExpense />;
+        return <AddExpense onDataChanged={onDataChanged} />;
       case 'updateBalance':
-        return <UpdateBalance />;
+        return <UpdateBalance onDataChanged={onDataChanged} />;
       case 'monthlyReports':
         return <MonthlyReports />; // Render MonthlyReports component
       case 'analytics':
