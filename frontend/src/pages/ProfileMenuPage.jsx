@@ -1,217 +1,196 @@
-import React, { useState, useEffect } from 'react';
+// User dashboard: summary figures, side menu and the selected panel.
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import Footer from '../components/layouts/Footer';
-import NavigationBar from '../components/layouts/NavigationBar';
+import PageLayout from '../components/layouts/PageLayout';
 import SideBar from '../components/layouts/SideBar';
-import ProfileMenuPageS from '../styles/ProfileMenuPageS.css';
-import { FaRegUser, FaRegMoneyBillAlt, FaTrashAlt } from 'react-icons/fa';
+import AddExpense from '../components/sidebarelements/AddExpense';
+import UpdateBalance from '../components/sidebarelements/UpdateBalance';
+import MonthlyReports from '../components/sidebarelements/MonthlyReports';
+import Analytics from '../components/sidebarelements/Analytics';
+import Requests from '../components/sidebarelements/Requests';
+import ExpenseList from '../components/sidebarelements/ExpenseList';
+import CategoryExpenses from '../components/sidebarelements/CategoryExpenses';
+import Modal from '../components/ui/Modal';
+import { useToast } from '../components/ui/Toast';
+import { clearSession, formatMoney, getErrorMessage, getSession } from '../utils';
+import '../styles/Dashboard.css';
 
-const ProfileMenuPage = () => {
-  const [userData, setUserData] = useState(null);
+export default function ProfileMenuPage() {
+  const [user, setUser] = useState(null);
   const [expenses, setExpenses] = useState([]);
-  const [balance, setBalance] = useState(0);
-  const [activeComponent, setActiveComponent] = useState('addExpense');
-  const [requests, setRequests] = useState([]);
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState('loading'); // loading | ready | error
+  const [activePanel, setActivePanel] = useState('addExpense');
+  // What is waiting for confirmation: { type: 'expense', expense } or { type: 'account' }
+  const [pending, setPending] = useState(null);
+  // Increased after a deletion, so that the category view reloads too
+  const [deletions, setDeletions] = useState(0);
   const navigate = useNavigate();
-  // Increased after every change, which makes the balance and expenses reload
-  const [refreshKey, setRefreshKey] = useState(0);
-  const refreshData = () => setRefreshKey((key) => key + 1);
+  const notify = useToast();
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const token = localStorage.getItem('authToken'); // Retrieve token
-        if (!token) {
-          console.error("No token found. User not authenticated.");
-          alert("You are not authenticated. Please log in.");
-          navigate('/signin');
-          return;
-        }
-
-        // Fetch user balance and data
-        const response = await axios.get("/api/users/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        console.log("User data response:", response.data); // Debug the user data response
-        setUserData(response.data.user);
-        setBalance(response.data.user.balance);
-
-        // Fetch user expenses
-        const res = await axios.get("/api/expenses", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        console.log("Expenses response:", res.data); // Debug the expenses response
-
-        if (res.data.expenses && res.data.expenses.length > 0) {
-          setExpenses(res.data.expenses);
-        } else {
-          setExpenses([]);
-          console.log("No expenses found.");
-        }
-      } catch (error) {
-        console.error('Error fetching user data:', error.response ? error.response.data : error.message);
-        alert(
-          error.response && error.response.data && error.response.data.message
-            ? error.response.data.message
-            : 'Could not fetch user data'
-        );
-      }
-    };
-
-    fetchUserData();
-  }, [navigate, refreshKey]);
-
-  const handleDeleteExpense = async (expenseId) => {
-    const token = localStorage.getItem('authToken');
+  // Loads the balance and this month's expenses (also called after every change)
+  const loadData = useCallback(async () => {
     try {
-      const response = await axios.delete(`/api/expenses`, {
-        headers: { Authorization: `Bearer ${token}` },
-        data: { id: expenseId },
-      });
-
-      alert(response.data.message);
-      refreshData(); // updates both the list and the balance
+      const [userResponse, expenseResponse] = await Promise.all([
+        axios.get('/api/users/me'),
+        axios.get('/api/expenses'),
+      ]);
+      setUser(userResponse.data.user);
+      // Newest expense first
+      setExpenses(
+        [...expenseResponse.data.expenses].sort((a, b) => new Date(b.date) - new Date(a.date))
+      );
+      setStatus('ready');
     } catch (error) {
-      console.error('Error deleting expense:', error);
-      alert('Could not delete expense.');
+      console.error('Error loading the dashboard:', error);
+      setStatus('error');
     }
-  };
-
-  if (!localStorage.getItem('authToken')) {
-    navigate('/signin');
-  }
-
-  
-
-  useEffect(() => {
-    const fetchUserRequests = async () => {
-      const token = localStorage.getItem("authToken");
-
-      if (!token) {
-        setMessage("User not authenticated.");
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const response = await axios.get("/api/users/request", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (response.data.requests && response.data.requests.length > 0) {
-          setRequests(response.data.requests);
-          setMessage(response.data.message || "Requests retrieved successfully.");
-        } else {
-          setMessage(response.data.message || "No requests found.");
-        }
-      } catch (error) {
-        console.error("Error fetching requests:", error);
-        setMessage("Error on retrieving requests.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUserRequests();
   }, []);
 
-  if (loading) {
-    return <p>Loading...</p>;
-  }
-
-  const openImage = (file) => {
-    if (!file) {
-      alert("No file to open.");
+  useEffect(() => {
+    if (!getSession().isLoggedIn) {
+      navigate('/signin', { replace: true });
       return;
     }
-  
-    const filePath = file;
-    const pathSplit = filePath.split('-');
-    const userId = pathSplit[0];
-    const date = `${pathSplit[1]}-${pathSplit[2]}-${pathSplit[3].split('T')[0]}`;
-    const imageUrl = `${process.env.REACT_APP_API_URL || "http://localhost:8081"}/uploads/${userId}/${date}/${filePath}`;
-  
-    console.log("Opening Image URL:", imageUrl);
-    window.open(imageUrl, "_blank"); // Opens the image in a new tab
+    loadData();
+  }, [navigate, loadData]);
+
+  const handleLogout = () => {
+    clearSession();
+    notify('You have been logged out.');
+    navigate('/signin');
   };
 
-  
+  const deleteExpense = async (expense) => {
+    try {
+      const response = await axios.delete('/api/expenses', { data: { id: expense._id } });
+      notify(response.data.message);
+      setDeletions((count) => count + 1);
+      loadData();
+    } catch (error) {
+      notify(getErrorMessage(error, 'Could not delete the expense.'), 'error');
+    }
+  };
+
+  const deleteAccount = async () => {
+    try {
+      const response = await axios.delete('/api/users');
+      clearSession();
+      notify(response.data.message);
+      navigate('/signin');
+    } catch (error) {
+      notify(getErrorMessage(error, 'Could not delete the account.'), 'error');
+    }
+  };
+
+  const confirmPending = () => {
+    if (pending.type === 'expense') deleteExpense(pending.expense);
+    else deleteAccount();
+    setPending(null);
+  };
+
+  const monthTotal = expenses.reduce((total, expense) => total + expense.amount, 0);
+  const month = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  const renderPanel = () => {
+    switch (activePanel) {
+      case 'updateBalance':
+        return <UpdateBalance onDataChanged={loadData} />;
+      case 'categories':
+        return (
+          <CategoryExpenses
+            refreshKey={deletions}
+            onDelete={(expense) => setPending({ type: 'expense', expense })}
+          />
+        );
+      case 'monthlyReports':
+        return <MonthlyReports />;
+      case 'analytics':
+        return <Analytics />;
+      case 'requests':
+        return <Requests />;
+      default:
+        return <AddExpense onDataChanged={loadData} />;
+    }
+  };
+
+  // The expense list sits next to the two panels that change it
+  const showExpenses = activePanel === 'addExpense' || activePanel === 'updateBalance';
 
   return (
-    <div className="profile-menu-page">
-      <NavigationBar />
-      <div className="profile-content">
-        <SideBar setActiveComponent={setActiveComponent} onDataChanged={refreshData} />
-        <div className="profile-details">
-          <div className="welcome-header">
-            <FaRegUser size={30} color="#4CAF50" />
-            <h1>Welcome, {userData ? userData.name : 'Loading...'}</h1>
-          </div>
+    <PageLayout>
+      <header className="page-header dashboard-header">
+        <div className="container">
+          <h1>{user ? `Welcome, ${user.name}` : 'Welcome'}</h1>
+          <p>Here is your overview for {month}.</p>
+        </div>
+      </header>
 
-          <div className="balance-info">
-            <FaRegMoneyBillAlt size={20} color="#fff" />
-            <h3>Balance: ${balance}</h3>
-          </div>
+      <div className="container">
+        {status === 'error' && (
+          <p className="form-error dashboard-error" role="alert">
+            Could not load your data. Please check that the server is running and refresh the page.
+          </p>
+        )}
 
-          <div className="expenses-list">
-            <h3>Your Expenses:</h3>
-            <ul>
-              {expenses.length > 0 ? (
-                expenses.map((expense) => (
-                  <li key={expense._id} className="expense-item">
-                    <div className="expense-info">
-                      <span><strong>Category:</strong> {expense.category}</span>
-                      <span><strong>Amount:</strong> ${expense.amount}</span>
-                      <span><strong>Description:</strong> {expense.description}</span>
-                      <span><strong>Date:</strong> {new Date(expense.date).toLocaleDateString()}</span>
-                    </div>
-                    <button className="delete-expense" onClick={() => handleDeleteExpense(expense._id)}>
-                      <FaTrashAlt size={18} />
-                    </button>
-                  </li>
-                ))
-              ) : (
-                <p>No expenses found.</p>
-              )}
-            </ul>
+        <section className="stats" aria-label="Summary">
+          <article className="stat stat-main">
+            <span>Current balance</span>
+            <strong className="money">{user ? formatMoney(user.balance) : '—'}</strong>
+          </article>
+          <article className="stat">
+            <span>Spent this month</span>
+            <strong className="money">{status === 'ready' ? formatMoney(monthTotal) : '—'}</strong>
+          </article>
+          <article className="stat">
+            <span>Expenses this month</span>
+            <strong>{status === 'ready' ? expenses.length : '—'}</strong>
+          </article>
+        </section>
+
+        <div className="dashboard">
+          <SideBar
+            activePanel={activePanel}
+            onSelect={setActivePanel}
+            onLogout={handleLogout}
+            onDeleteAccount={() => setPending({ type: 'account' })}
+          />
+
+          <div className={`dashboard-content ${showExpenses ? 'has-list' : ''}`}>
+            {renderPanel()}
+            {showExpenses && (
+              <ExpenseList
+                expenses={expenses}
+                loading={status === 'loading'}
+                onDelete={(expense) => setPending({ type: 'expense', expense })}
+              />
+            )}
           </div>
         </div>
       </div>
-      
-    <div className="reqs-card1">
-      <h1 className="reqs-title">User Requests</h1>
-      {message && <p className="reqs-message">{message}</p>}
-      {requests.length > 0 ? (
-        <ul className="reqs-list">
-          {requests.map((request) => (
-            <li key={request._id} className="reqs-card">
-              <h4 className="reqs-card-title">{request.title}</h4>
-              <p className="reqs-card-description">{request.description}</p>
-              <p>{request.response && `Response ${request.response}`}</p>
-              {request.file && (
-                <button
-                  className="reqs-file-button"
-                  onClick={() => openImage(request.file)}
-                >
-                  Open File
-                </button>
-              )}
-              <p className="reqs-card-status">
-                <b>Status:</b> {request.status}
-              </p>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="reqs-no-requests">No requests available.</p>
-      )}
-    </div>
-      <Footer />
-    </div>
-  );
-};
 
-export default ProfileMenuPage;
+      {pending && (
+        <Modal
+          title={pending.type === 'expense' ? 'Delete this expense?' : 'Delete your account?'}
+          onClose={() => setPending(null)}
+          actions={
+            <>
+              <button type="button" className="btn btn-outline" onClick={() => setPending(null)}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn-danger" onClick={confirmPending}>
+                Delete
+              </button>
+            </>
+          }
+        >
+          <p className="text-muted">
+            {pending.type === 'expense'
+              ? `${pending.expense.category}: ${formatMoney(pending.expense.amount)} will be returned to your balance.`
+              : 'Your expenses, reports and requests will be permanently removed.'}
+          </p>
+        </Modal>
+      )}
+    </PageLayout>
+  );
+}

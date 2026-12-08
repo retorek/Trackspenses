@@ -1,189 +1,105 @@
-import React, { useState } from "react";
+// Floating financial assistant: a round button that opens the chat window.
+import React, { useEffect, useRef, useState } from 'react';
+import axios from 'axios';
+import ReactMarkdown from 'react-markdown';
+import { FaRobot } from 'react-icons/fa';
+import { FiSend, FiX } from 'react-icons/fi';
+import '../../styles/Chatbot.css';
 
-import axios from "axios";
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
-import { faPaperPlane, faRobot, faUser, faTimes } from "@fortawesome/free-solid-svg-icons";
-
-import "../../styles/chatbotStyle.css";
-
- 
-
-function ChatbotInterface({ onClose }) {
-
-  const [userInput, setUserInput] = useState("");
-
+export default function Chatbot() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [userInput, setUserInput] = useState('');
   const [messages, setMessages] = useState([]);
-
   const [loading, setLoading] = useState(false);
+  const endRef = useRef(null);
 
- 
+  // Keep the latest message in view
+  useEffect(() => {
+    // Braces: the effect must not return the result of scrollIntoView
+    endRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [messages, loading, isOpen]);
 
-  const handleSendMessage = async () => {
+  const addMessage = (text, isUser) =>
+    setMessages((previous) => [...previous, { text, isUser }]);
 
-    if (!userInput.trim()) return;
+  const handleSendMessage = async (event) => {
+    event.preventDefault();
+    const text = userInput.trim();
+    if (!text || loading) return;
 
- 
-
-    setMessages((prevMessages) => [
-
-      ...prevMessages,
-
-      { text: userInput, isUser: true },
-
-    ]);
-
- 
-
-    setUserInput("");
-
- 
-
+    addMessage(text, true);
+    setUserInput('');
     setLoading(true);
-
     try {
-
-      const response = await axios.post("/api/chat", {
-
-        message: userInput,
-
-      });
-
-      setMessages((prevMessages) => [
-
-        ...prevMessages,
-
-        { text: response.data, isUser: false },
-
-      ]);
-
+      const response = await axios.post('/api/chat', { message: text });
+      addMessage(String(response.data), false);
     } catch (error) {
-
-      console.error("Error during API call:", error);
-
-      setMessages((prevMessages) => [
-
-        ...prevMessages,
-
-        {
-          // The chatbot is only available to signed-in users (401 otherwise)
-          text: error.response?.status === 401
-            ? "Please sign in to use the chatbot."
-            : "Sorry, something went wrong.",
-          isUser: false,
-        },
-
-      ]);
-
+      // The chatbot is only available to signed-in users (401 otherwise)
+      addMessage(
+        error.response?.status === 401
+          ? 'Please sign in to use the chatbot.'
+          : 'Sorry, something went wrong.',
+        false
+      );
     } finally {
-
       setLoading(false);
-
     }
-
   };
 
- 
-
   return (
-
-    <div className="chatbot-container">
-
-      <div className="chatbot-header">
-
-        <h3>Trackspenses Chatbot</h3>
-
-      </div>
-
- 
-
-      {/* Messages Section */}
-
-      <div className="chatbot-messages">
-
-        {messages.map((message, index) => (
-
-          <div
-
-            key={index}
-
-            className={message.isUser ? "user-message" : "bot-message"}
-
-          >
-
-            <div className="message-icon">
-
-              <FontAwesomeIcon
-
-                icon={message.isUser ? faUser : faRobot}
-
-                style={{
-
-                  color: message.isUser ? "#007bff" : "#28a745",
-
-                  fontSize: "20px",
-
-                }}
-
-              />
-
+    <>
+      {isOpen && (
+        <section className="chatbot" aria-label="Trackspenses chatbot">
+          <header className="chatbot-header">
+            <FaRobot />
+            <div>
+              <strong>Trackspenses Assistant</strong>
+              <span>Ask about money and budgeting</span>
             </div>
+          </header>
 
-            <p>{message.text}</p>
-
+          <div className="chatbot-messages" aria-live="polite">
+            <div className="chat-bubble">Hi! How can I help with your finances today?</div>
+            {messages.map((message, index) => (
+              <div key={index} className={`chat-bubble ${message.isUser ? 'is-user' : ''}`}>
+                {message.isUser ? message.text : <ReactMarkdown>{message.text}</ReactMarkdown>}
+              </div>
+            ))}
+            {loading && <div className="chat-bubble chat-typing">Typing...</div>}
+            <div ref={endRef} />
           </div>
 
-        ))}
+          <form className="chatbot-input" onSubmit={handleSendMessage}>
+            <input
+              type="text"
+              className="input"
+              value={userInput}
+              maxLength={500}
+              onChange={(event) => setUserInput(event.target.value)}
+              placeholder="Ask a financial question..."
+              aria-label="Your question"
+            />
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading || !userInput.trim()}
+              aria-label="Send"
+            >
+              <FiSend />
+            </button>
+          </form>
+        </section>
+      )}
 
-        {loading && <p className="loading-message">Typing...</p>}
-
-      </div>
-
- 
-
-      {/* Input Section */}
-
-      <div className="chatbot-input">
-
-        <input
-
-          type="text"
-
-          value={userInput}
-
-          onChange={(e) => setUserInput(e.target.value)}
-
-          placeholder="Ask a financial question..."
-
-        />
-
-        <button onClick={handleSendMessage}>
-
-          <FontAwesomeIcon
-
-            icon={faPaperPlane}
-
-            style={{
-
-              color: "#fff",
-
-              fontSize: "18px",
-
-            }}
-
-          />
-
-        </button>
-
-      </div>
-
-    </div>
-
+      <button
+        type="button"
+        className="chatbot-toggle"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? 'Close chatbot' : 'Open chatbot'}
+      >
+        {isOpen ? <FiX /> : <FaRobot />}
+      </button>
+    </>
   );
-
 }
-
- 
-
-export default ChatbotInterface;

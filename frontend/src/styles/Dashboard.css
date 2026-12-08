@@ -1,0 +1,406 @@
+/* ==========================================================================
+   User dashboard: summary figures, side menu and panels.
+   ========================================================================== */
+
+/* Extra space under the title so the figures can overlap the green band */
+.dashboard-header { padding-bottom: 4.5rem; }
+
+.dashboard-error { margin: 1rem 0; }
+
+/* ---------- Summary figures ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-top: -2.75rem;
+}
+
+.stat {
+  display: grid;
+  align-content: space-between; /* values line up even when a label wraps */
+  gap: 0.25rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.stat span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.stat strong {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.stat-main {
+  border-color: var(--green-300);
+  background: var(--green-300);
+}
+.stat-main span,
+.stat-main strong { color: var(--green-900); }
+
+/* ---------- Layout ---------- */
+.dashboard {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.dashboard-content {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+.dashboard-content.has-list {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+/* Lets long content shrink inside the grid columns */
+.panel { min-width: 0; }
+
+/* ---------- Side menu ---------- */
+.sidebar {
+  position: sticky;
+  top: calc(var(--navbar-height) + 1rem);
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--green-900);
+}
+
+.sidebar-menu,
+.sidebar-account {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sidebar-account {
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+.sidebar-item.is-active {
+  background: var(--green-300);
+  color: var(--green-900);
+  font-weight: 700;
+}
+.sidebar-item.is-danger { color: #ffb4ad; }
+
+/* ---------- Expense list ---------- */
+.expense-list {
+  max-height: 520px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.expense {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.expense:last-child { border-bottom: 0; }
+
+.expense-info {
+  flex: 1;
+  min-width: 0;
+}
+.expense-info p {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+.expense-info small {
+  display: block;
+  color: var(--muted);
+}
+
+.expense-amount {
+  white-space: nowrap;
+}
+
+/* ---------- Expenses by category ---------- */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.month-nav strong {
+  min-width: 10rem;
+  text-align: center;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  list-style: none;
+}
+
+.category-tile {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+.category-tile:hover { border-color: var(--green-600); }
+.category-tile.is-active {
+  border-color: var(--green-800);
+  background: var(--green-100);
+  box-shadow: inset 0 0 0 1px var(--green-800);
+}
+.category-tile strong {
+  font-size: 1.2rem;
+  color: var(--green-800);
+}
+.category-tile small { color: var(--muted); }
+.category-tile .bar { margin-top: 0.25rem; }
+.category-tile.is-active .bar { background: var(--surface); }
+.category-name { font-weight: 600; }
+
+/* ---------- Monthly reports ---------- */
+.reports {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.report {
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.report-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.report-header h4 { margin: 0; }
+.report-header strong {
+  font-size: 1.25rem;
+  color: var(--green-800);
+}
+
+.bars {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--green-100);
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green-600);
+}
+
+/* ---------- Analytics ---------- */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.85rem;
+  margin: 0 0 1.75rem;
+}
+
+.fact {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--green-50);
+  overflow-wrap: anywhere;
+}
+.fact dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.fact dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--green-800);
+}
+.fact dd.fact-detail {
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.advice-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  list-style: none;
+}
+
+/* The colour depends on the level of the advice */
+.advice {
+  --advice-color: var(--green-600);
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--advice-color);
+  border-radius: var(--radius-sm);
+}
+.advice > svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  font-size: 1.25rem;
+  color: var(--advice-color);
+}
+.advice p { margin: 0.15rem 0; }
+.advice small { color: var(--muted); }
+
+.advice-warning {
+  --advice-color: var(--danger);
+  background: var(--danger-bg);
+}
+.advice-tip { --advice-color: #c27c0e; }
+.advice-info { --advice-color: var(--muted); }
+
+.table-wrapper { overflow-x: auto; }
+
+.comparison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.comparison th,
+.comparison td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.comparison th:first-child { text-align: left; }
+.comparison thead th {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.comparison .is-up { color: var(--danger); }
+.comparison .is-down { color: var(--green-600); }
+
+/* ---------- Requests ---------- */
+.requests {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+}
+
+.request {
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.request > p:last-child { margin-bottom: 0; }
+
+.request-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+.request-header h4 { margin: 0; }
+
+.request-reply {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--green-50);
+}
+
+.panel-footer { margin: 1rem 0 0; }
+
+/* ---------- Small screens: the menu moves above the content ---------- */
+@media (max-width: 860px) {
+  .dashboard { grid-template-columns: minmax(0, 1fr); }
+
+  .sidebar {
+    position: static;
+    gap: 0.5rem;
+  }
+  /* Two buttons per line, so all of them stay visible */
+  .sidebar-menu,
+  .sidebar-account {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sidebar-account { padding-top: 0.5rem; }
+  .sidebar-item {
+    padding-inline: 0.6rem;
+    font-size: 0.9rem;
+    white-space: normal;
+  }
+
+  .dashboard-content.has-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Phones: balance on its own line, the two other figures side by side */
+@media (max-width: 520px) {
+  .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Analytics: two figures per line and a tighter table */
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fact { padding: 0.75rem; }
+  .fact dd { font-size: 1.15rem; }
+  .comparison { font-size: 0.8rem; }
+  .comparison th,
+  .comparison td { padding: 0.5rem 0.2rem; }
+
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-main { grid-column: 1 / -1; }
+  .stat strong { font-size: 1.45rem; }
+}

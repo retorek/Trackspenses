@@ -1,134 +1,91 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom"; 
-import Footer from "../components/layouts/Footer";
-import NavigationBar from "../components/layouts/NavigationBar";
-import {jwtDecode} from "jwt-decode"; // Correct import
-import axios from "axios";
-import SignUpStyle from '../styles/SignUpStyle.css';
+// Account creation page.
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import AuthLayout from '../components/layouts/AuthLayout';
+import { useToast } from '../components/ui/Toast';
+import { getErrorMessage } from '../utils';
+
+const fields = [
+  { name: 'name', label: 'Name', type: 'text', autoComplete: 'name' },
+  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+  { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password', hint: 'At least 6 characters' },
+  { name: 'confirmPassword', label: 'Confirm password', type: 'password', autoComplete: 'new-password' },
+];
 
 export default function SignUpPage() {
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
   });
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const navigate = useNavigate();
+  const notify = useToast();
 
-  const url = "/api/signup"
-  const navigate = useNavigate(); 
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-  
-    // Regular expression to validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  
-    // Email format validation
-    if (!emailRegex.test(formData.email)) {
-      alert("Please enter a valid email address!");
-      return;
-    }
-  
-    // Password confirmation
-    if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match!");
-      return;
-    }
-  
-    // Post data using Axios
-    axios
-      .post(url, {
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
-      })
-      .then((response) => {
-        console.log(response.data);
-        alert(response.data.message); // Message from server response
-        navigate("/SignIn");
-      })
-      .catch((error) => {
-        if (error.response && error.response.data && error.response.data.message) {
-          alert(error.response.data.message); // Message from backend
-        } else if (error.response) {
-          alert(`Server error: ${error.response.status}`);
-        } else {
-          alert("There was an error! Please try again.");
-        }
-        console.error("Error details:", error);
-      });
-  };
-  
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
 
-  const handleBackToLogin = () => {
-    navigate("/signin");
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setSending(true);
+    try {
+      const { name, email, password } = formData;
+      const response = await axios.post('/api/signup', { name, email, password });
+      notify(response.data.message);
+      navigate('/signin');
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, 'There was an error. Please try again.'));
+      setSending(false);
+    }
   };
 
   return (
-    <div>
-      <NavigationBar />
-      <div className="signup-card">
-  <h1 className="header">Sign Up</h1>
-  <h2 className="subheader">Happy to Get you on Board!</h2>
-  <form onSubmit={handleSubmit}>
-    <input
-      type="text"
-      name="name"
-      placeholder="Name"
-      value={formData.name}
-      onChange={handleChange}
-      required
-      className="input-field"
-    />
-    <input
-      type="email"
-      name="email"
-      placeholder="Email"
-      value={formData.email}
-      onChange={handleChange}
-      required
-      className="input-field"
-    />
-    <input
-      type="password"
-      name="password"
-      placeholder="Password"
-      value={formData.password}
-      onChange={handleChange}
-      required
-      className="input-field"
-    />
-    <input
-      type="password"
-      name="confirmPassword"
-      placeholder="Confirm Password"
-      value={formData.confirmPassword}
-      onChange={handleChange}
-      required
-      className="input-field"
-    />
-    <button type="submit" className="btn-submitS">
-      Sign Up
-    </button>
-  </form>
-
-  <div className="signup-link">
-    <button
-      type="button"
-      onClick={handleBackToLogin}
-      className="btn-signup"
+    <AuthLayout
+      title="Sign up"
+      subtitle="Happy to get you on board!"
+      asideTitle="Start your journey"
+      asideText="Create a free account to track your expenses and reach your budget goals."
     >
-      Back to Login
-    </button>
-  </div>
-</div>
+      <form onSubmit={handleSubmit} className="form">
+        {error && <p className="form-error" role="alert">{error}</p>}
 
-      <Footer />
-    </div>
+        {fields.map(({ name, label, hint, ...inputProps }) => (
+          <div className="field" key={name}>
+            <label htmlFor={name}>{label}</label>
+            <input
+              id={name}
+              name={name}
+              className="input"
+              value={formData[name]}
+              onChange={handleChange}
+              minLength={name === 'password' ? 6 : undefined}
+              required
+              {...inputProps}
+            />
+            {hint && <span className="field-hint">{hint}</span>}
+          </div>
+        ))}
+
+        <button type="submit" className="btn btn-primary btn-block" disabled={sending}>
+          {sending ? 'Creating account...' : 'Create account'}
+        </button>
+      </form>
+
+      <p className="auth-switch">
+        Already registered? <Link to="/signin">Log in</Link>
+      </p>
+    </AuthLayout>
   );
 }

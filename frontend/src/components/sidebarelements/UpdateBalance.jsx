@@ -1,51 +1,58 @@
-import React, { useState } from "react";
-import axios from "axios";
-import '../../styles/UpdateBalanceStyle.css'; 
-import { FaArrowCircleUp } from 'react-icons/fa'; 
+// Add money to (or remove money from) the balance.
+import React, { useState } from 'react';
+import axios from 'axios';
+import { FiDollarSign } from 'react-icons/fi';
+import { useToast } from '../ui/Toast';
+import { getErrorMessage } from '../../utils';
 
-const UpdateBalance = ({ onDataChanged }) => {
-  const [balanceUpdate, setBalanceUpdate] = useState("");
+export default function UpdateBalance({ onDataChanged }) {
+  const [amount, setAmount] = useState('');
+  const [saving, setSaving] = useState(false);
+  const notify = useToast();
 
-  const handleBalanceUpdate = async () => {
-    const token = localStorage.getItem('authToken');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSaving(true);
     try {
-      const response = await axios.put(
-        `/api/users/updateBalance`,
-        { operation: parseFloat(balanceUpdate) },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      alert(response.data.message);
-      onDataChanged?.(); // reload the balance shown on the profile page
-      setBalanceUpdate("");
+      const response = await axios.put('/api/users/updateBalance', {
+        operation: parseFloat(amount),
+      });
+      notify(response.data.message);
+      setAmount('');
+      onDataChanged(); // reload the balance shown on the dashboard
     } catch (error) {
-      console.error('Error updating balance:', error);
-      alert('Could not update balance');
+      notify(getErrorMessage(error, 'Could not update the balance.'), 'error');
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <div className="update-balance-container">
-      <div className="balance-card">
-        <h3 className="header">Update Balance</h3>
-        <div className="input-container">
+    <section className="card panel">
+      <h3 className="card-title">
+        <FiDollarSign /> Update balance
+      </h3>
+      <form onSubmit={handleSubmit} className="form">
+        <div className="field">
+          <label htmlFor="balance">Amount ($)</label>
           <input
+            id="balance"
             type="number"
-            value={balanceUpdate}
-            onChange={(e) => setBalanceUpdate(e.target.value)}
-            placeholder="Enter amount (+ or -)"
-            className="balance-input"
+            step="0.01"
+            className="input"
+            placeholder="e.g. 500 or -50"
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+            required
           />
-          <button
-            onClick={handleBalanceUpdate}
-            className="update-button"
-          >
-            <FaArrowCircleUp /> Update Balance
-          </button>
+          <span className="field-hint">
+            A positive number adds money, a negative number removes it.
+          </span>
         </div>
-      </div>
-    </div>
+        <button type="submit" className="btn btn-primary" disabled={saving}>
+          {saving ? 'Updating...' : 'Update balance'}
+        </button>
+      </form>
+    </section>
   );
-};
-
-export default UpdateBalance;
+}

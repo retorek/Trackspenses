@@ -1,0 +1,50 @@
+/* ==========================================================================
+   Sign in, sign up and profile editing.
+   ========================================================================== */
+
+.auth {
+  display: flex;
+  justify-content: center;
+  padding-top: clamp(2rem, 6vw, 4rem);
+}
+
+.auth-card {
+  display: grid;
+  grid-template-columns: 0.85fr 1fr;
+  width: min(900px, 100%);
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Green side panel */
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2.5rem 2rem;
+  background:
+    radial-gradient(circle at 10% 90%, rgba(126, 226, 143, 0.25), transparent 55%),
+    var(--green-900);
+  color: #fff;
+}
+.auth-aside h2 { color: var(--green-300); }
+.auth-aside p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.auth-body {
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.auth-switch {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  color: var(--muted);
+}
+.auth-switch a { font-weight: 700; }
+
+@media (max-width: 720px) {
+  .auth-card { grid-template-columns: 1fr; }
+  .auth-aside { padding: 1.5rem; }
+}

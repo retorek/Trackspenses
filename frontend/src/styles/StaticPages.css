@@ -1,0 +1,66 @@
+/* ==========================================================================
+   About and Contact pages.
+   ========================================================================== */
+
+/* ---------- About ---------- */
+.about-intro {
+  max-width: 800px;
+  padding: 2.5rem 0 1rem;
+  font-size: 1.1rem;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.about-card svg {
+  margin-bottom: 0.75rem;
+  font-size: 1.8rem;
+  color: var(--green-600);
+}
+.about-card p { margin: 0; }
+
+/* ---------- Contact ---------- */
+.narrow {
+  max-width: 680px;
+  padding-top: 2rem;
+}
+
+.notice {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.notice a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.file-drop {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed #a9c4b1;
+  border-radius: var(--radius-sm);
+  background: var(--green-50);
+  font-weight: 400 !important;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.file-drop:hover { border-color: var(--green-600); }
+.field:focus-within .file-drop { outline: 3px solid var(--green-400); }
+
+/* Hidden on screen but still usable with the keyboard */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

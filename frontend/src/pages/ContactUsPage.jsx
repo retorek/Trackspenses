@@ -1,114 +1,123 @@
-import React, { useState } from "react";
-import NavigationBar from "../components/layouts/NavigationBar";
-import Footer from "../components/layouts/Footer";
+// Contact page: signed-in users send a request to the administrators.
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
-import ContactUsStyle from "../styles/ContactUsStyle.css"; 
+import { FiPaperclip, FiSend } from 'react-icons/fi';
+import PageLayout from '../components/layouts/PageLayout';
+import { useToast } from '../components/ui/Toast';
+import { getErrorMessage, getSession } from '../utils';
+import '../styles/StaticPages.css';
+
+const emptyForm = { title: '', description: '' };
 
 export default function ContactUsPage() {
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    file:"",
-  });
+  const [formData, setFormData] = useState(emptyForm);
+  const [file, setFile] = useState(null);
+  const [sending, setSending] = useState(false);
+  const fileInput = useRef(null);
+  const notify = useToast();
+  const { isLoggedIn } = getSession();
 
-  const [fileName, setFileName] = useState("");  // State to store file name
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    setFormData({ ...formData, file: file });
-    if (file) {
-      setFileName(file.name);  // Update the file name state
-    }
-  };
-
   const handleClear = () => {
-    setFormData({ title: "", description: "" });
-    setFileName("");
+    setFormData(emptyForm);
+    setFile(null);
+    fileInput.current.value = ''; // a file input can only be reset this way
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const temp = new FormData()
-    temp.append("title",formData.title)
-    temp.append("description",formData.description)
-    temp.append("file",formData.file)
-    const token = localStorage.getItem('authToken');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    // Files must be sent as multipart form data
+    const body = new FormData();
+    body.append('title', formData.title);
+    body.append('description', formData.description);
+    if (file) body.append('file', file);
+
+    setSending(true);
     try {
-      const response = await axios.post(
-        `/api/users/request`,
-        temp,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      alert(response.data.message);
+      const response = await axios.post('/api/users/request', body);
+      notify(response.data.message);
       handleClear();
     } catch (error) {
-      console.error("Error sending request:", error);
-      alert("Could not send your message. Please try again.");
+      notify(getErrorMessage(error, 'Could not send your message. Please try again.'), 'error');
+    } finally {
+      setSending(false);
     }
   };
-  
 
   return (
-    <div className="contact-container">
-      <NavigationBar />
-      <div className="contact-form-container">
-        <h1 className="contact-header">Get in Touch</h1>
-        <form onSubmit={handleSubmit} className="contact-form">
-          <label className="contact-label">Subject</label>
-          <input 
-            type="text" 
-            name="title"
-            value={formData.title}
-            onChange={handleChange}
-            placeholder="Title"
-            required
-            className="input-field"
-          />
-          <label className="contact-label">Message</label>
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            placeholder="Your description"
-            required
-            className="input-textarea"
-          />
-          <div className="file-input-container">
-            <label htmlFor="file" className="file-label">
-              Attach File <span className="attachment-icon">📎</span>
+    <PageLayout>
+      <header className="page-header">
+        <div className="container">
+          <h1>Get in touch</h1>
+          <p>Send us a question or report a problem. Replies appear in your dashboard.</p>
+        </div>
+      </header>
+
+      <div className="container narrow">
+        {!isLoggedIn && (
+          <p className="notice">
+            Please <Link to="/signin">log in</Link> to send a request.
+          </p>
+        )}
+
+        <form onSubmit={handleSubmit} className="card form">
+          <div className="field">
+            <label htmlFor="title">Subject</label>
+            <input
+              id="title"
+              name="title"
+              className="input"
+              value={formData.title}
+              onChange={handleChange}
+              placeholder="What is it about?"
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="description">Message</label>
+            <textarea
+              id="description"
+              name="description"
+              className="input"
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Describe your request"
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="file">Attachment (optional)</label>
+            <label className="file-drop" htmlFor="file">
+              <FiPaperclip />
+              <span>{file ? file.name : 'Choose a PNG, JPG or PDF file (max 10 MB)'}</span>
             </label>
             <input
               id="file"
+              ref={fileInput}
               type="file"
-              className="file-input"
-              onChange={handleFileChange}
+              className="visually-hidden"
+              accept=".png,.jpg,.jpeg,.pdf"
+              onChange={(event) => setFile(event.target.files[0] || null)}
             />
-
-            {fileName && <p className="file-name">Selected File: {fileName}</p>}
           </div>
-          
-          <div className="form-buttons">
-            <button
-              type="button"
-              onClick={handleClear}
-              className="clear-btn"
-            >
+
+          <div className="form-actions">
+            <button type="button" className="btn btn-outline" onClick={handleClear}>
               Clear
             </button>
-            <button type="submit" className="submit-btn">
-              Send
+            <button type="submit" className="btn btn-primary" disabled={!isLoggedIn || sending}>
+              <FiSend /> {sending ? 'Sending...' : 'Send'}
             </button>
           </div>
         </form>
       </div>
-      <Footer />
-    </div>
+    </PageLayout>
   );
 }

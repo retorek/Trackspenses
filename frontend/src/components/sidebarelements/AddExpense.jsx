@@ -1,109 +1,125 @@
-import React, { useState } from "react";
-import axios from "axios";
-import '../../styles/AddExpenseStyle.css'; 
-import { FaPlusCircle } from 'react-icons/fa';
+// Form to record a new expense.
+import React, { useState } from 'react';
+import axios from 'axios';
+import { FiPlusCircle } from 'react-icons/fi';
+import { useToast } from '../ui/Toast';
+import { getErrorMessage } from '../../utils';
 
-const AddExpense = ({ onDataChanged }) => {
-  const [newExpense, setNewExpense] = useState({
-    category: "",
-    amount: "",
-    description: "",
-    date: "",
-  });
+const categories = [
+  'Food',
+  'Transport',
+  'Bills',
+  'Entertainment',
+  'Health',
+  'Groceries',
+  'Clothes',
+  'Utilities',
+  'Savings',
+  'Investment',
+  'Miscellaneous',
+];
 
-  const handleExpenseChange = (e) => {
-    const { name, value } = e.target;
-    setNewExpense((prevExpense) => ({
-      ...prevExpense,
-      [name]: value,
-    }));
+const emptyExpense = { category: '', amount: '', description: '', date: '' };
+
+export default function AddExpense({ onDataChanged }) {
+  const [expense, setExpense] = useState(emptyExpense);
+  const [saving, setSaving] = useState(false);
+  const notify = useToast();
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setExpense((previous) => ({ ...previous, [name]: value }));
   };
 
-  const handleAddExpense = async (e) => {
-    e.preventDefault();
-    const token = localStorage.getItem('authToken');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSaving(true);
     try {
-      const response = await axios.post(
-        `/api/expenses`,
-        newExpense,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      alert(response.data.message);
-      setNewExpense({ category: "", amount: "", description: "", date: "" });
-
-      // Tell the profile page to reload the balance and expenses
-      onDataChanged?.();
+      const response = await axios.post('/api/expenses', expense);
+      notify(response.data.message);
+      setExpense(emptyExpense);
+      // Tell the dashboard to reload the balance and expenses
+      onDataChanged();
     } catch (error) {
-      console.error('Error adding expense:', error);
-      alert('Could not add expense. Please try again.');
+      notify(getErrorMessage(error, 'Could not add the expense. Please try again.'), 'error');
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <div className="add-card">
-      <h3 className="header">Add Expense</h3>
-      <form onSubmit={handleAddExpense} className="form">
-        <div className="inputGroup">
-        <select
-          name="category"
-          value={newExpense.category}
-          onChange={handleExpenseChange}
-          required
-          className="input"
-        >
-          <option value="" disabled>Select a category</option>
-          <option value="Food">Food</option>
-          <option value="Transport">Transport</option>
-          <option value="Bills">Bills</option>
-          <option value="Entertainment">Entertainment</option>
-          <option value="Health">Health</option>
-          <option value="Groceries">Groceries</option>
-          <option value="Clothes">Clothes</option>
-          <option value="Utilities">Utilities</option>
-          <option value="Savings">Savings</option>
-          <option value="Investment">Investment</option>
-          <option value="Miscellaneous">Miscellaneous</option>
-        </select>
-          <input
-            type="date"
-            name="date"
-            value={newExpense.date}
-            onChange={handleExpenseChange}
-            required
+    <section className="card panel">
+      <h3 className="card-title">
+        <FiPlusCircle /> Add expense
+      </h3>
+      <form onSubmit={handleSubmit} className="form">
+        <div className="field">
+          <label htmlFor="category">Category</label>
+          <select
+            id="category"
+            name="category"
             className="input"
-          />
+            value={expense.category}
+            onChange={handleChange}
+            required
+          >
+            <option value="" disabled>
+              Select a category
+            </option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="inputGroup">
-          <input
-            type="number"
-            name="amount"
-            value={newExpense.amount}
-            onChange={handleExpenseChange}
-            placeholder="Amount"
-            required
-            className="input"
-          />
+        <div className="form-row">
+          <div className="field">
+            <label htmlFor="amount">Amount ($)</label>
+            <input
+              id="amount"
+              type="number"
+              name="amount"
+              className="input"
+              min="0.01"
+              step="0.01"
+              placeholder="0.00"
+              value={expense.amount}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="date">Date</label>
+            <input
+              id="date"
+              type="date"
+              name="date"
+              className="input"
+              value={expense.date}
+              onChange={handleChange}
+              required
+            />
+          </div>
         </div>
 
-        <div className="inputGroup">
+        <div className="field">
+          <label htmlFor="description">Description (optional)</label>
           <textarea
+            id="description"
             name="description"
-            value={newExpense.description}
-            onChange={handleExpenseChange}
-            placeholder="Description"
-            className="textarea"
-          ></textarea>
+            className="input"
+            placeholder="What was it for?"
+            value={expense.description}
+            onChange={handleChange}
+          />
         </div>
 
-        <button type="submit" className="update-button1">  
-          <FaPlusCircle style={{ marginRight: '8px', fontSize: '20px' }} />
-          Add Expense
+        <button type="submit" className="btn btn-primary" disabled={saving}>
+          <FiPlusCircle /> {saving ? 'Adding...' : 'Add expense'}
         </button>
       </form>
-    </div>
+    </section>
   );
-};
-
-export default AddExpense;
+}

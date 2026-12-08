@@ -59,17 +59,31 @@ const getRequests = async (req, res) => {
     }
 };
 
+// Body: adminResponse (reply text) and/or status ("in-progress" or "resolved").
+// A reply alone puts the request "in-progress"; status "resolved" closes it.
 const respondToRequest = async(req, res) => {
-    const {adminResponse} = req.body;
+    const {adminResponse, status} = req.body;
     const requestId = req.params.id;
     try{
+        const hasReply = typeof adminResponse === "string" && adminResponse.trim() !== "";
+        if(status !== undefined && !["in-progress", "resolved"].includes(status)){
+            return res.status(400).json({message: "Status must be \"in-progress\" or \"resolved\"."})
+        }
+        if(!hasReply && !status){
+            return res.status(400).json({message: "A reply or a status is required."})
+        }
         const request = await Request.findById(requestId);
         if(!request){
             return res.status(404).json({message: "Request not found."})
         }
+        const changes = {status: status || "in-progress"};
+        if(hasReply){
+            changes.response = adminResponse.trim();
+        }
         // { new: true } returns the updated document instead of the old one
-        const respondedRequest = await Request.findByIdAndUpdate(requestId, {$set: {response: adminResponse, status: 'in-progress'}}, {new: true})
-        return res.status(200).json({message: "Responded to request successfully.", request: respondedRequest})
+        const respondedRequest = await Request.findByIdAndUpdate(requestId, {$set: changes}, {new: true})
+        const message = changes.status === "resolved" ? "Request marked as resolved." : "Responded to request successfully."
+        return res.status(200).json({message, request: respondedRequest})
     }catch(error){  
         console.log(`---Error--- ${error}`);
         return res.status(500).json({message: "Error on responding to request."})        

@@ -1,70 +1,76 @@
-import React, { useState, useEffect } from 'react';
+// One report per month with the share of each category.
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { FaFileAlt } from 'react-icons/fa';
-import '../../styles/MonthlyReportsStyle.css';
+import { FiBarChart2 } from 'react-icons/fi';
+import { EmptyState, ErrorState, Loading } from '../ui/PanelState';
+import { formatMoney } from '../../utils';
 
-const MonthlyReports = () => {
+// "January - 2026" -> a date, used to show the newest month first
+const monthToDate = (month) => new Date(month.replace(' - ', ' 1, '));
+
+export default function MonthlyReports() {
   const [reports, setReports] = useState([]);
-  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState('loading'); // loading | ready | error
 
   useEffect(() => {
-    const fetchReports = async () => {
-      const token = localStorage.getItem('authToken');
-      try {
-        const response = await axios.get('/api/expenses/reports', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (response.data.message === "Monthly reports retrieved successfully.") {
-          setReports(response.data.reports);
-        } else {
-          setMessage(response.data.message);
-        }
-      } catch (error) {
-        setMessage('Error on retrieving monthly reports.');
-        console.error('Error fetching reports:', error);
-      }
-    };
-
-    fetchReports();
+    axios
+      .get('/api/expenses/reports')
+      .then((response) => {
+        setReports(
+          [...response.data.reports].sort((a, b) => monthToDate(b.month) - monthToDate(a.month))
+        );
+        setStatus('ready');
+      })
+      .catch(() => setStatus('error'));
   }, []);
 
-  return (
-    <div className="reports-card">
-      <div className="reports-header">
-        <h3>
-          <FaFileAlt /> Monthly Reports
-        </h3>
-      </div>
-      {message && <p className="reports-message">{message}</p>}
-      <div className="reports-list">
-        {reports.length > 0 ? (
-          reports.map((report, index) => (
-            <div key={index} className="report-card">
-              <h4>{`Month: ${report.month}`}</h4>
-              <p>
-                <strong>Total Expenditure:</strong> ${report.totalSpent}
-              </p>
-              <p><strong>Categories:</strong></p>
-              <ul className="categories-list">
-                {Object.entries(report.categories).map(([category, data]) => (
-                  <li key={category} className="category-item">
-                    <span className="category-name">{category}</span>
-                    <ul className="category-details">
-                      <li><strong>Amount:</strong> ${data.amount.toFixed(2)}</li>
-                      <li><strong>Percentage:</strong> {data.percentage.toFixed(2)}%</li>
-                    </ul>
+  const renderContent = () => {
+    if (status === 'loading') return <Loading />;
+    if (status === 'error') return <ErrorState>Could not load your monthly reports.</ErrorState>;
+    if (reports.length === 0) {
+      return (
+        <EmptyState icon={FiBarChart2}>
+          <p>No reports yet. Add an expense to create your first one.</p>
+        </EmptyState>
+      );
+    }
+    return (
+      <div className="reports">
+        {reports.map((report) => (
+          <article key={report._id} className="report">
+            <header className="report-header">
+              <h4>{report.month.replace(' - ', ' ')}</h4>
+              <strong className="money">{formatMoney(report.totalSpent)}</strong>
+            </header>
+            <ul className="bars">
+              {Object.entries(report.categories)
+                .sort(([, a], [, b]) => b.amount - a.amount)
+                .map(([category, data]) => (
+                  <li key={category}>
+                    <div className="bar-label">
+                      <span>{category}</span>
+                      <span className="money">
+                        {formatMoney(data.amount)} · {data.percentage.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="bar" aria-hidden="true">
+                      <span style={{ width: `${data.percentage}%` }} />
+                    </div>
                   </li>
                 ))}
-              </ul>
-            </div>
-          ))
-        ) : (
-          <p className="no-reports">No reports available.</p>
-        )}
+            </ul>
+          </article>
+        ))}
       </div>
-    </div>
-  );
-};
+    );
+  };
 
-export default MonthlyReports;
+  return (
+    <section className="card panel">
+      <h3 className="card-title">
+        <FiBarChart2 /> Monthly reports
+      </h3>
+      {renderContent()}
+    </section>
+  );
+}

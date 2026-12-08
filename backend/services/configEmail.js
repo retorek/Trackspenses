@@ -1,3 +1,5 @@
+// FUTURE FEATURE: email notifications (e.g. a welcome email at sign-up).
+// Not used by the application yet; kept for a later version.
 const nodemailer = require('nodemailer');
 const dotenv = require("dotenv");
 dotenv.config();

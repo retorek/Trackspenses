@@ -4,14 +4,11 @@ const Report = require("../models/Report")
 
 const {categorize} = require("../services/categorize")
 
-const {updateReportOnAdd, getMonthKey} = require("../services/UpdateReportOnAdd")
+const {updateReportOnAdd} = require("../services/UpdateReportOnAdd")
 const {updateReportOnDelete} = require('../services/UpdateReportOnDelete')
 
-const {createAnalyticsMoM} = require("../services/createAnalyticsMoM")
-const {generateMoM} = require("../services/llmCall_generateMoM")
-
-const {createAnalyticsM} = require("../services/createAnalyticsM")
-const {generateM} = require("../services/llmCall_generateM")
+const {createAnalytics, getAnalyticsRange} = require("../services/createAnalytics")
+const {createAdvice} = require("../services/createAdvice")
 
 const getExpenses = async (req, res) => {
     let fromDate
@@ -139,34 +136,26 @@ const getMonthlyReports = async (req, res) => {
 const getAnalytics = async (req, res) => {
     const {id} = req.user;
 
-    // Previous month computed with a real date (works in January too)
-    const now = new Date();
-    const actMonthKey = getMonthKey(now);
-    const prevMonthKey = getMonthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
-
     try{
-        const actReport = await Report.findOne({userId: id, month: actMonthKey});
-        const prevReport = await Report.findOne({userId: id, month: prevMonthKey});
+        const now = new Date();
+        const {from, to} = getAnalyticsRange(now);
+        const [user, expenses] = await Promise.all([
+            User.findById(id),
+            Expense.find({userId: id, date: {$gte: from, $lt: to}}),
+        ]);
+        if(!user){
+            return res.status(404).json({message: "User not found."})
+        }
 
-        if(!prevReport && !actReport){
-            return res.status(200).json({message: "There's no previous monthly report to reference on the behavioral spending."})
+        // First the facts, then the advice that follows from them
+        const analytics = createAnalytics(expenses, user.balance, now)
+        if(!analytics){
+            return res.status(200).json({message: "Add expenses to see your analytics."})
         }
-        if(!actReport){
-            const analytics = createAnalyticsM(prevReport);
-            const suggestions = await generateM(analytics)
-            return res.status(200).json({message: "Analytics and suggestions based on previous month spending, no spending report found for this month.", analytics, suggestions})
-        }
-        if(!prevReport){
-            const analytics = createAnalyticsM(actReport);
-            const suggestions = await generateM(analytics)
-            return res.status(200).json({message: "Analytics and suggestions based on this month spending, no spending for the previous month.", analytics, suggestions})
-        }
-        const analytics = createAnalyticsMoM(actReport, prevReport)
-        const suggestions = await generateMoM(analytics)
-        return res.status(200).json({message: "Analytics and suggestions based on month-to-month spending.", analytics, suggestions})
+        return res.status(200).json({message: "Analytics retrieved successfully.", analytics, advice: createAdvice(analytics)})
     }catch(error){
         console.log(`---Error--- ${error}`)
-        res.status(500).json({message: "Got error on retrieving suggestions."})
+        res.status(500).json({message: "Got error on retrieving analytics."})
     }
 }
 

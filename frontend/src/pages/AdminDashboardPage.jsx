@@ -1,261 +1,255 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+// Administration: manage users and answer their requests.
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import NavigationBar from '../components/layouts/NavigationBar';
-import Footer from '../components/layouts/Footer';
-import '../styles/AdminStyle.css'; 
+import axios from 'axios';
+import { FiCheckCircle, FiPaperclip, FiSend } from 'react-icons/fi';
+import PageLayout from '../components/layouts/PageLayout';
+import Modal from '../components/ui/Modal';
+import StatusBadge from '../components/ui/StatusBadge';
+import { EmptyState, ErrorState, Loading } from '../components/ui/PanelState';
+import { useToast } from '../components/ui/Toast';
+import { formatMoney, getErrorMessage, getFileUrl, getSession } from '../utils';
+import '../styles/Admin.css';
 
-const AdminDashboardPage = () => {
+export default function AdminDashboardPage() {
   const [users, setUsers] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [status, setStatus] = useState('loading'); // loading | ready | error
   const [selectedUser, setSelectedUser] = useState(null);
-  const [responseMessage, setResponseMessage] = useState('');
+  // Reply being typed, one per request: { requestId: text }
+  const [replies, setReplies] = useState({});
   const navigate = useNavigate();
+  const notify = useToast();
+  const { userId } = getSession();
 
   useEffect(() => {
-    const checkAdminRole = async () => {
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        alert('Please log in!');
-        navigate('/signin'); // Redirect to sign in if no token is found
+    const loadAdminData = async () => {
+      if (!getSession().isLoggedIn) {
+        navigate('/signin', { replace: true });
         return;
       }
-
       try {
-        const userResponse = await axios.get('/api/users/me', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        const user = userResponse.data.user; // Assuming the response has user details
-
-        if (user.role !== 'admin') {
-          alert('You do not have admin privileges.');
-          navigate('/profilemenupage'); // Redirect to the profile menu if not an admin
-        } else {
-          fetchAdminData(token); // Only fetch admin data if user is an admin
+        // The role is checked with the server, not only with the saved token
+        const me = await axios.get('/api/users/me');
+        if (me.data.user.role !== 'admin') {
+          notify('You do not have admin privileges.', 'error');
+          navigate('/profilemenupage', { replace: true });
+          return;
         }
-      } catch (error) {
-        console.error('Error fetching user details:', error);
-        alert('Error fetching user details or unauthorized access.');
-        navigate('/signin'); // Redirect to sign-in if user fetching fails
-      }
-    };
-
-    // Fetch admin data if user is an admin
-    const fetchAdminData = async (token) => {
-      try {
-        const usersResponse = await axios.get('/api/admin/users', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const [usersResponse, requestsResponse] = await Promise.all([
+          axios.get('/api/admin/users'),
+          axios.get('/api/admin/requests'),
+        ]);
         setUsers(usersResponse.data.users);
-
-        const requestsResponse = await axios.get('/api/admin/requests', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
         setRequests(requestsResponse.data.requests);
+        setStatus('ready');
       } catch (error) {
-        console.error('Error fetching admin data:', error);
-        alert('Could not fetch admin data.');
+        console.error('Error loading the admin dashboard:', error);
+        setStatus('error');
       }
     };
 
-    checkAdminRole();
-  }, [navigate]);
+    loadAdminData();
+  }, [navigate, notify]);
 
-  const handleChangeToAdmin = async (userId) => {
-    const token = localStorage.getItem('authToken');
+  // action is "add" or "remove"
+  const changeRole = async (id, action) => {
     try {
-      const response = await axios.put(
-        `/api/admin/users/add/${userId}`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      alert(response.data.message);
-      setUsers((prevUsers) =>
-        prevUsers.map((user) =>
-          user._id === userId ? { ...user, role: 'admin' } : user
-        )
-      );
+      const response = await axios.put(`/api/admin/users/${action}/${id}`);
+      notify(response.data.message);
+      const role = action === 'add' ? 'admin' : 'user';
+      setUsers((list) => list.map((user) => (user._id === id ? { ...user, role } : user)));
     } catch (error) {
-      console.error('Error changing role to admin:', error);
-      alert('Could not change user role.');
+      notify(getErrorMessage(error, 'Could not change the user role.'), 'error');
     }
   };
 
-  const handleRemoveAdmin = async (userId) => {
-    const token = localStorage.getItem('authToken');
+  const viewUser = async (id) => {
     try {
-      const response = await axios.put(
-        `/api/admin/users/remove/${userId}`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      // The request succeeded (errors go to catch), so refresh the list
-      alert(response.data.message);
-      setUsers((prevUsers) =>
-        prevUsers.map((user) =>
-          user._id === userId ? { ...user, role: 'user' } : user
-        )
-      );
+      const response = await axios.get(`/api/admin/users/${id}`);
+      setSelectedUser(response.data.User);
     } catch (error) {
-      console.error('Error removing admin role:', error);
-      alert('Error on removing admin.');
-    }
-  };
-  
-
-  const handleViewUserDetails = async (userId) => {
-    const token = localStorage.getItem('authToken');
-    try {
-      const response = await axios.get(`/api/admin/users/${userId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (response.data.message === "User found") {
-        setSelectedUser(response.data.User);
-      }
-        alert(response.data.message);
-      
-      console.log(JSON.stringify(response.data));
-    } catch (error) {
-      console.error('Error retrieving user details:', error);
-      alert('Error on finding the user.');
+      notify(getErrorMessage(error, 'Could not find the user.'), 'error');
     }
   };
 
-  const handleRespondToRequest = async (requestId) => {
-    const token = localStorage.getItem('authToken');
+  // Sends a change to a request: { adminResponse } and/or { status }
+  const updateRequest = async (requestId, body) => {
     try {
-      const response = await axios.put(
-        `/api/admin/requests/${requestId}`,
-        { adminResponse: responseMessage },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      const response = await axios.put(`/api/admin/requests/${requestId}`, body);
+      notify(response.data.message);
+      // The server returns the updated request
+      setRequests((list) =>
+        list.map((request) => (request._id === requestId ? response.data.request : request))
       );
-      alert(response.data.message);
-      setRequests((prevRequests) =>
-        prevRequests.map((request) =>
-          request._id === requestId ? { ...request, response: responseMessage } : request
-        )
-      );
+      return true;
     } catch (error) {
-      console.error('Error responding to request:', error);
-      alert('Could not respond to request.');
+      notify(getErrorMessage(error, 'Could not update the request.'), 'error');
+      return false;
     }
   };
- 
-  const getFileURL = () => {
-    const filePath = "67615bb12f45c9e0da067b72-2024-12-19T175802291Z.png"
-    
-    const pathSplit = filePath.split('-')
-    const userId = pathSplit[0]
-    const date = `${pathSplit[1]}-${pathSplit[2]}-${pathSplit[3].split('T')[0]}`
-    
-    const urlToFile = `${process.env.REACT_APP_API_URL || "http://localhost:8081"}/uploads/${userId}/${date}/${filePath}`
-    return urlToFile;
-  }
-  
-  const openImage = (file) => {
-    if (!file) {
-      alert("No file to open.");
-      return;
+
+  const sendReply = async (event, requestId) => {
+    event.preventDefault();
+    if (await updateRequest(requestId, { adminResponse: replies[requestId] })) {
+      setReplies((current) => ({ ...current, [requestId]: '' }));
     }
-  
-    const filePath = file;
-    const pathSplit = filePath.split('-');
-    const userId = pathSplit[0];
-    const date = `${pathSplit[1]}-${pathSplit[2]}-${pathSplit[3].split('T')[0]}`;
-    const imageUrl = `${process.env.REACT_APP_API_URL || "http://localhost:8081"}/uploads/${userId}/${date}/${filePath}`;
-  
-    console.log("Opening Image URL:", imageUrl);
-    window.open(imageUrl, "_blank"); // Opens the image in a new tab
   };
+
+  const userName = (id) => users.find((user) => user._id === id)?.name || 'Unknown user';
+
+  const renderUsers = () => (
+    <section className="card">
+      <h2>Users</h2>
+      <ul className="user-list">
+        {users.map((user) => (
+          <li key={user._id} className="user-row">
+            <span className="avatar" aria-hidden="true">
+              {user.name.charAt(0).toUpperCase()}
+            </span>
+            <div className="user-info">
+              <strong>{user.name}</strong>
+              <small>{user.email}</small>
+            </div>
+            <span className={`badge ${user.role === 'admin' ? '' : 'badge-neutral'}`}>
+              {user.role}
+            </span>
+            <div className="user-actions">
+              <button type="button" className="btn btn-outline btn-small" onClick={() => viewUser(user._id)}>
+                View details
+              </button>
+              {user.role !== 'admin' && (
+                <button type="button" className="btn btn-primary btn-small" onClick={() => changeRole(user._id, 'add')}>
+                  Make admin
+                </button>
+              )}
+              {/* Admins cannot remove their own role */}
+              {user.role === 'admin' && user._id !== userId && (
+                <button type="button" className="btn btn-outline btn-small" onClick={() => changeRole(user._id, 'remove')}>
+                  Remove admin
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+  const renderRequests = () => (
+    <section>
+      <h2>User requests</h2>
+      {requests.length === 0 ? (
+        <EmptyState>
+          <p>No requests to answer.</p>
+        </EmptyState>
+      ) : (
+        <div className="admin-requests">
+          {requests.map((request) => (
+            <article key={request._id} className="card admin-request">
+              <header>
+                <h3>{request.title}</h3>
+                <StatusBadge status={request.status} />
+              </header>
+              <small className="text-muted">From {userName(request.userId)}</small>
+              <p>{request.description}</p>
+              {request.file && (
+                <a
+                  className="btn btn-outline btn-small"
+                  href={getFileUrl(request.file)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <FiPaperclip /> Open attachment
+                </a>
+              )}
+              {request.response && (
+                <p className="admin-reply">
+                  <strong>Reply:</strong> {request.response}
+                </p>
+              )}
+              <form className="form" onSubmit={(event) => sendReply(event, request._id)}>
+                <textarea
+                  className="input"
+                  placeholder="Write a reply"
+                  aria-label={`Reply to ${request.title}`}
+                  value={replies[request._id] || ''}
+                  onChange={(event) =>
+                    setReplies({ ...replies, [request._id]: event.target.value })
+                  }
+                  required
+                />
+                <div className="form-actions">
+                  {/* Closes the request; a new reply puts it back "in progress" */}
+                  {request.status !== 'resolved' && (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-small"
+                      onClick={() => updateRequest(request._id, { status: 'resolved' })}
+                    >
+                      <FiCheckCircle /> Mark resolved
+                    </button>
+                  )}
+                  <button type="submit" className="btn btn-primary btn-small">
+                    <FiSend /> Respond
+                  </button>
+                </div>
+              </form>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+
+  const openRequests = requests.filter((request) => request.status === 'pending').length;
 
   return (
-    <div>
-      <NavigationBar />
-      <div className="dashboard-container">
-        <h1 className="user-requests-header1">Admin Dashboard</h1>
-
-        <div className="dashboard-section">
-          <h3 className="user-requests-header">Users</h3>
-          <div className="user-cards">
-            {users.map((user) => (
-              <div className="user-card" key={user._id}>
-                <h4>{user.name}</h4>
-                <p>Role: {user.role}</p>
-                <div className="user-actions">
-                  <button className='button1' onClick={() => handleViewUserDetails(user._id)}>
-                    View Details
-                  </button>
-                  {user.role !== 'admin' && (
-                    <button className="button" onClick={() => handleChangeToAdmin(user._id)}>
-                      Make Admin
-                    </button>
-                  )}
-                  {user.role !== 'user' && (
-                    <button className='buttonV' onClick={() => handleRemoveAdmin(user._id)}>
-                      Remove Admin
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+    <PageLayout>
+      <header className="page-header">
+        <div className="container">
+          <h1>Admin dashboard</h1>
+          <p>
+            {status === 'ready'
+              ? `Users: ${users.length} · Requests waiting for a reply: ${openRequests}`
+              : 'Manage users and requests.'}
+          </p>
         </div>
+      </header>
 
-        {selectedUser && (
-          <div className="selected-user">
-            <h3>User Details</h3>
-            <p>Name: {selectedUser.name}</p>
-            <p>Email: {selectedUser.email}</p>
-            <p>Balance: ${selectedUser.balance}</p>
-            <h4>Expenses:</h4>
-            <ul>
-              {selectedUser.expenses && Object.entries(selectedUser.expenses).map((expense) => (
-                <li key={expense._id}>
-                  {expense.category} - ${expense.amount}
-                </li>
-              ))}
-            </ul>
-          </div>
+      <div className="container admin">
+        {status === 'loading' && <Loading />}
+        {status === 'error' && <ErrorState>Could not load the administration data.</ErrorState>}
+        {status === 'ready' && (
+          <>
+            {renderUsers()}
+            {renderRequests()}
+          </>
         )}
-
-        <div className="dashboard-section">
-        <h3 className="user-requests-header">User Requests</h3>
-        <div className="request-cards">
-            {requests.map((request) => (
-              <div className="request-card" key={request._id}>
-                <h4>{request.title}</h4>
-                <p>{request.description}</p>
-                <h3>Response:</h3>
-                <p>{request.response}</p>
-                <textarea
-                  placeholder="Respond to request"
-                  value={responseMessage}
-                  onChange={(e) => setResponseMessage(e.target.value)}
-                />
-                <button className="button4" onClick={() => handleRespondToRequest(request._id)}>
-                  Respond
-                </button>
-                <button className='button3'
-                  onClick={() => openImage(request.file)} // Arrow function ensures proper invocation
-                 
-                >
-                  Open Image
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
-      <Footer />
-    </div>
-  );
-};
 
-export default AdminDashboardPage;
+      {selectedUser && (
+        <Modal
+          title="User details"
+          onClose={() => setSelectedUser(null)}
+          actions={
+            <button type="button" className="btn btn-primary" onClick={() => setSelectedUser(null)}>
+              Close
+            </button>
+          }
+        >
+          <dl className="details">
+            <dt>Name</dt>
+            <dd>{selectedUser.name}</dd>
+            <dt>Email</dt>
+            <dd>{selectedUser.email}</dd>
+            <dt>Role</dt>
+            <dd>{selectedUser.role}</dd>
+            <dt>Balance</dt>
+            <dd className="money">{formatMoney(selectedUser.balance)}</dd>
+          </dl>
+        </Modal>
+      )}
+    </PageLayout>
+  );
+}

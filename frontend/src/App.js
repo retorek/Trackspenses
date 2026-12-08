@@ -1,33 +1,42 @@
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { BrowserRouter } from "react-router-dom";
-import { Route , Routes } from "react-router-dom";
-import LandingPage from "./pages/LandingPage";
-import SignInPage from "./pages/SigninPage";
-import SignUpPage from "./pages/SignUpPage";
-import ContactUsPage from "./pages/ContactUsPage";
-import AboutUsPage from "./pages/AboutUsPage";
+import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { ToastProvider } from './components/ui/Toast';
+import LandingPage from './pages/LandingPage';
+import AboutUsPage from './pages/AboutUsPage';
+import ContactUsPage from './pages/ContactUsPage';
+import SigninPage from './pages/SigninPage';
+import SignUpPage from './pages/SignUpPage';
 import ProfileMenuPage from './pages/ProfileMenuPage';
+import EditProfilePage from './pages/EditProfilePage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
-import UpdateInfo from './pages/handleUpdateInfo';
 
-import '@fortawesome/fontawesome-svg-core/styles.css';
-
+// Each new page starts at the top
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  // The braces matter: an effect must not return anything (some browsers return a value here)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
 
 function App() {
   return (
-      <BrowserRouter>
+    <BrowserRouter>
+      <ToastProvider>
+        <ScrollToTop />
         <Routes>
-          <Route path="/" element={<LandingPage/>}></Route>
-          <Route path="/signup" element={<SignUpPage/>}></Route>
-          <Route path="/signin" element={<SignInPage/>}></Route>
-          <Route path="/contactus" element={<ContactUsPage/>}></Route>
-          <Route path="/aboutus" element={<AboutUsPage/>}></Route>
-          <Route path='/profilemenupage' element={<ProfileMenuPage/>}></Route>
-          <Route path='/admindashboardpage' element={<AdminDashboardPage/>}></Route> 
-          <Route path='/editprofile' element={<UpdateInfo/>}></Route> 
-
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/aboutus" element={<AboutUsPage />} />
+          <Route path="/contactus" element={<ContactUsPage />} />
+          <Route path="/signin" element={<SigninPage />} />
+          <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/profilemenupage" element={<ProfileMenuPage />} />
+          <Route path="/editprofile" element={<EditProfilePage />} />
+          <Route path="/admindashboardpage" element={<AdminDashboardPage />} />
         </Routes>
-      </BrowserRouter>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }
 
