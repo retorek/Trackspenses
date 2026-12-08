@@ -8,7 +8,7 @@ spending. A chatbot answers general money questions.
 
 ## Screenshots
 
-The screenshots use the demo account created by `npm run seed` (made-up data).
+The screenshots show the demo account created by `npm run seed`.
 
 | Dashboard | Expenses by category |
 |---|---|
@@ -31,9 +31,9 @@ The screenshots use the demo account created by `npm run seed` (made-up data).
 
 ### Future features
 
-- Custom budget creation (shown as "Coming soon" on the home page).
-- Email notifications (code prepared in `backend/services/`, not used yet).
-- A chatbot that answers questions about the user's own data.
+- Custom budget creation
+- Email notifications
+- A chatbot that answers questions about the user's own data
 
 ## Technologies
 
